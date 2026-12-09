@@ -975,16 +975,15 @@ ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><but
 
 <div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
 <button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>`;
-function updateSetting(key, val) {
-  S.set[key] = val;
+function saveSettings() {
+  SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
+  S.set.tva = +$('#s_tva').value || 0;
   touch(S.set);
-  saveL();
-  
-  if (SESSION && navigator.onLine) {
-    clearTimeout(SYNC_TIMER);
-    SYNC_TIMER = setTimeout(() => syncAll(), 2000); 
-  }
+  save(); // Sauvegarde locale + déclenche la synchro cloud
+  alert('Informations enregistrées avec succès !');
 }
+
+// (Optionnel) Tu peux supprimer la fonction forceSync() si tu veux, elle ne sert plus.
 
 function forceSync() {
   if (SESSION && navigator.onLine) {
