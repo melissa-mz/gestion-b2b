@@ -687,12 +687,7 @@ function cu() {
     const v = x => x ? esc(x) : '<span class="m">—</span>';
     return `<tr>
       <td><b>${esc(c.name)}</b></td>
-      <td>${v(c.code)}</td>
-      <td>${v(c.tel)}</td>
-      <td>${v(c.rc)}</td>
-      <td>${v(c.nif)}</td>
-      <td>${v(c.nis)}</td>
-      <td>${v(c.art)}</td>
+     
       <td>${v(c.addr)}</td>
       <td class="center">${lastBon ? `<button class="btn view-btn" onclick="nav('bf','${lastBon.id}')">Voir le bon</button>` : '<span class="m">Aucun</span>'}</td>
       <td class="center">${lastFact ? `<button class="btn view-btn" onclick="nav('fv','${lastFact.id}')">Voir la facture</button>` : '<span class="m">Aucune</span>'}</td>
