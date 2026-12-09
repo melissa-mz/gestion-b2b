@@ -211,7 +211,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
 <!-- ===== ÉCRAN DE CONNEXION ===== -->
 <div id="login-screen" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div class="card" style="width:100%;max-width:400px;padding:32px;box-shadow:var(--sh-lg);text-align:center;border-radius:16px;">
-    <img src="" id="login-logo" alt="Logo" style="height:80px;margin:0 auto 15px;border-radius:12px;display:block;object-fit:contain;">
+    <img src="logob2b.jpg" id="login-logo" alt="Logo" style="height:80px;width:auto;max-width:100%;margin:0 auto 20px;display:block;object-fit:contain;">
     <p class="m" id="login-subtitle" style="margin-bottom:24px;">Connectez-vous à votre espace</p>
     
     <div style="text-align:left;">
@@ -268,11 +268,6 @@ let SB = null, SESSION = null;
 
 setTimeout(() => {
   const ml = document.getElementById('main-logo'); if (ml) ml.src = LOGO_SMALL;
-  const ll = document.getElementById('login-logo'); 
-  if (ll) {
-    ll.src = 'logob2b.jpg';
-    ll.onerror = () => { ll.onerror = null; ll.src = LOGO_SMALL; };
-  }
 }, 100);
 
 /* ================================================================
@@ -519,7 +514,8 @@ async function syncAll() {
     await pushAll();
     await pullAll();
     cloudStatus('✓ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
-    if (['hist','c','b','f','fv','s'].includes(V.p)) { try { R(); } catch (e) {} }
+    // On ne rafraîchit PAS la page 's' (Réglages) pour ne pas perdre le focus pendant la saisie
+    if (['hist','c','b','f','fv'].includes(V.p)) { try { R(); } catch (e) {} }
   } catch (e) {
     console.error(e);
     cloudStatus('Erreur : ' + (e.message || e));
@@ -612,12 +608,31 @@ async function pullAll() {
    ================================================================ */
 const TAB = { hist:'hist', c:'c', cf:'c', b:'b', bf:'b', f:'f', fv:'f', s:'s' };
 function nav(p, id) { V = { p, id }; R(); scrollTo(0, 0); }
+
 function R() {
+  // Sauvegarde de la position du curseur pour ne pas perdre le focus
+  const active = document.activeElement;
+  const activeId = active ? active.id : null;
+  const selStart = active && active.selectionStart ? active.selectionStart : null;
+  const selEnd = active && active.selectionEnd ? active.selectionEnd : null;
+
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p == TAB[V.p]));
   $('#app').innerHTML = P[V.p]();
+  
   if (V.p == 'bf') tt();
   if (V.p == 'hist') hu();
   if (V.p == 'c') cu();
+
+  // Restauration du focus et du curseur
+  if (activeId) {
+    const el = document.getElementById(activeId);
+    if (el) {
+      el.focus();
+      if (selStart !== null && selEnd !== null) {
+        try { el.setSelectionRange(selStart, selEnd); } catch (e) {}
+      }
+    }
+  }
 }
 const P = {};
 
