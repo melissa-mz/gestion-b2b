@@ -1017,4 +1017,95 @@ async function pullAll() {
   try { const h = await kv('r', 'h'); if (h) { FH = h; fileSync(0); } } catch (e) {}
   try { navigator.storage.persist(); } catch (e) {}
 })();
+  /* ================================================================
+   AJOUT : GESTION DE LA PAGE DE LOGIN
+   ================================================================ */
+document.getElementById('login-logo').src = LOGO_SMALL;
+let isSignupMode = false;
+
+function toggleMode(e) {
+  e.preventDefault();
+  isSignupMode = !isSignupMode;
+  document.getElementById('signup-fields').style.display = isSignupMode ? 'block' : 'none';
+  document.getElementById('login-btn').textContent = isSignupMode ? "Créer mon compte" : "Se connecter";
+  document.getElementById('toggle-msg').textContent = isSignupMode ? "Déjà un compte ?" : "Pas encore de compte ?";
+  document.getElementById('toggle-link').textContent = isSignupMode ? "Se connecter" : "Créer un compte";
+}
+
+async function handleLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pwd = document.getElementById('login-pwd').value;
+  if (!email || !pwd) return alert("Remplissez l'email et le mot de passe.");
+
+  const btn = document.getElementById('login-btn');
+  btn.textContent = "Chargement...";
+  btn.disabled = true;
+
+  if (isSignupMode) {
+    // INSCRIPTION
+    const companyName = document.getElementById('signup-company').value.trim();
+    const logoFile = document.getElementById('signup-logo').files[0];
+    
+    if (!companyName) {
+      btn.textContent = "Créer mon compte"; btn.disabled = false;
+      return alert("Veuillez entrer le nom de votre entreprise.");
+    }
+
+    let logoBase64 = LOGO_SMALL;
+    if (logoFile) {
+      logoBase64 = await rd(logoFile); // Utilise la fonction de compression existante
+    }
+
+    const { data, error } = await SB.auth.signUp({
+      email, 
+      password: pwd,
+      options: { data: { company_name: companyName, logo: logoBase64 } }
+    });
+
+    if (error) {
+      alert("Erreur : " + error.message);
+      btn.textContent = "Créer mon compte"; btn.disabled = false;
+      return;
+    }
+    
+    // Connexion automatique après inscription
+    await SB.auth.signInWithPassword({ email, password: pwd });
+    
+  } else {
+    // CONNEXION
+    const { error } = await SB.auth.signInWithPassword({ email, password: pwd });
+    if (error) {
+      alert("Erreur : " + error.message);
+      btn.textContent = "Se connecter"; btn.disabled = false;
+      return;
+    }
+  }
+}
+
+/* Met à jour l'interface quand on est connecté/déconnecté */
+function checkLoginState(session) {
+  const loginScreen = document.getElementById('login-screen');
+  const header = document.querySelector('header');
+  const main = document.querySelector('main');
+
+  if (session) {
+    // Connecté : on cache le login et on affiche l'app
+    loginScreen.style.display = 'none';
+    header.style.display = 'grid';
+    main.style.display = 'block';
+
+    // Si c'est une nouvelle inscription, on récupère le nom et le logo
+    if (session.user.user_metadata?.company_name && !S.set.name) {
+      S.set.name = session.user.user_metadata.company_name;
+      if (session.user.user_metadata.logo) S.set.logo = session.user.user_metadata.logo;
+      touch(S.set);
+      save();
+    }
+  } else {
+    // Déconnecté : on cache l'app et on affiche le login
+    loginScreen.style.display = 'flex';
+    header.style.display = 'none';
+    main.style.display = 'none';
+  }
+}
 </script></body></html>
