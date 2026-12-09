@@ -58,6 +58,7 @@ nav{
   display:flex;gap:2px;justify-content:center;justify-self:center;
   padding:3px;background:color-mix(in srgb,var(--bg) 70%,transparent);
   border-radius:12px;border:1px solid var(--b);
+  align-items: center;
 }
 nav button{
   background:none;border:0;color:var(--m);
@@ -65,6 +66,7 @@ nav button{
   cursor:pointer;white-space:nowrap;
 }
 nav button.on{background:var(--p);color:var(--pt)}
+#logout-btn-nav { color: var(--ko); margin-left: 8px; border-left: 1px solid var(--b); border-radius: 0 9px 9px 0; padding-left: 16px; }
 
 main{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
 h2{margin:8px 0 16px;font-size:1.4rem;font-weight:650}
@@ -247,11 +249,11 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
     <button data-p="b" onclick="nav('b')">Bons</button>
     <button data-p="f" onclick="nav('f')">Factures</button>
     <button data-p="s" onclick="nav('s')">Réglages</button>
+    <button id="logout-btn-nav" style="display:none;" onclick="logoutUser()">Déconnexion</button>
   </nav>
   <span id="sy" class="m" style="display:inline-flex;gap:8px;justify-content:flex-end;align-items:center">
     <span id="fy"></span>
     <span id="cy" style="font-size:0.9em; opacity:0.8;"></span>
-    <button id="logout-btn" class="btn d tiny" style="display:none; margin:0; padding:4px 10px;" onclick="logoutUser()">Déconnexion</button>
   </span>
 </header>
 <main id="app" style="display:none;"><div class="card" style="text-align:center;padding:40px 16px"><p class="m">Chargement…</p></div></main>
@@ -304,7 +306,7 @@ const getLogo = () => S.set.logo || LOGO_ORIG || 'logob2b.jpg';
 const logoFallback = img => { img.onerror = null; img.src = LOGO_SMALL; };
 
 /* ================================================================
-   STOCKAGE LOCAL & SYNCHRONISATION AUTO
+   STOCKAGE LOCAL & SYNCHRONISATION AUTO (EN TEMPS RÉEL)
    ================================================================ */
 async function migrateOldIdb() {
   try {
@@ -348,15 +350,16 @@ const kv = async (m, k, v) => {
 let W, FH = null, FB = 0, SYNC_TIMER = null;
 const hasFS = !!window.showSaveFilePicker;
 
+// C'EST ICI QUE TOUT SE JOUE : Chaque fois que tu ajoutes/modifies, ça appelle syncAll
 async function save() { 
   await saveL(); 
   clearTimeout(W); 
   W = setTimeout(() => fileSync(0), 1200); 
   
-  // Synchronisation automatique 1 seconde après la dernière modification
   if (SESSION && navigator.onLine) {
     clearTimeout(SYNC_TIMER);
-    SYNC_TIMER = setTimeout(() => syncAll(), 1000); 
+    // 500 millisecondes après ta dernière touche, ça envoie au cloud automatiquement
+    SYNC_TIMER = setTimeout(() => syncAll(), 500); 
   }
 }
 
@@ -444,8 +447,8 @@ function checkLoginState(session) {
   const main = document.querySelector('main');
   if (!loginScreen || !header || !main) return;
 
-  const logoutBtn = document.getElementById('logout-btn');
-  if (logoutBtn) logoutBtn.style.display = session ? 'inline-block' : 'none';
+  const logoutBtnNav = document.getElementById('logout-btn-nav');
+  if (logoutBtnNav) logoutBtnNav.style.display = session ? 'block' : 'none';
 
   if (session) {
     loginScreen.style.display = 'none';
@@ -494,6 +497,7 @@ function initSupabase() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && SESSION) syncAll(); });
 }
 
+// Déconnexion instantanée
 async function logoutUser() {
   await SB.auth.signOut();
   SESSION = null;
@@ -947,9 +951,7 @@ P.s = () => `<h2>Réglages</h2>
 
 <div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4>
 ${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
-<p class="m" style="font-size:.85em">Les modifications sont envoyées automatiquement au cloud.</p>
-<button class="btn" onclick="syncAll()">Synchroniser maintenant</button>
-<button class="btn s" onclick="logoutUser()">Se déconnecter</button>` : `<p class="m">Non connecté.</p>`}
+<p class="m" style="font-size:.85em">La synchronisation est automatique et en temps réel.</p>` : `<p class="m">Non connecté.</p>`}
 </div>
 
 <div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des factures)</h4><div class="g">` +
