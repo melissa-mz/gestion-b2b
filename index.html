@@ -674,26 +674,24 @@ P.hist = () => `<h2>Historique</h2>
 <tbody id="hb"></tbody></table></div>`;
 
 /* ================= CLIENTS ================= */
-const CF = [['name', "Nom de l'entreprise"], ['code', 'Code client'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['addr', 'Adresse']];
+/* ICI : On ne garde que le nom de l'entreprise */
+const CF = [['name', "Nom de l'entreprise"]];
 let CQ = '';
 function cu() {
   const cb = document.querySelector('#cb');
   if (!cb) return;
   const q = CQ.toLowerCase().trim();
-  const list = S.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(c => !q || CF.map(([k]) => c[k] || '').join(' ').toLowerCase().includes(q));
+  const list = S.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(c => !q || (c.name || '').toLowerCase().includes(q));
   cb.innerHTML = list.map(c => {
     const lastBon = S.bons.filter(b => b.c == c.id).sort((a, b) => b.d.localeCompare(a.d))[0];
     const lastFact = S.factures.filter(f => f.c == c.id).sort((a, b) => b.d.localeCompare(a.d))[0];
-    const v = x => x ? esc(x) : '<span class="m">—</span>';
     return `<tr>
       <td><b>${esc(c.name)}</b></td>
-     
-      <td>${v(c.addr)}</td>
       <td class="center">${lastBon ? `<button class="btn view-btn" onclick="nav('bf','${lastBon.id}')">Voir le bon</button>` : '<span class="m">Aucun</span>'}</td>
       <td class="center">${lastFact ? `<button class="btn view-btn" onclick="nav('fv','${lastFact.id}')">Voir la facture</button>` : '<span class="m">Aucune</span>'}</td>
       <td class="right"><button class="btn s tiny" onclick="nav('cf','${c.id}')">Modifier</button></td>
     </tr>`;
-  }).join('') || `<tr><td colspan="11" class="center m" style="padding:30px">Aucun client.</td></tr>`;
+  }).join('') || `<tr><td colspan="4" class="center m" style="padding:30px">Aucun client.</td></tr>`;
 }
 P.c = () => {
   if (!S.clients.length) {
@@ -703,10 +701,10 @@ P.c = () => {
     <h2 style="margin:0">Clients</h2>
     <button class="btn" onclick="nav('cf')">+ Nouveau client</button>
   </div>
-  <div class="toolbar"><div class="sr"><input type="search" placeholder="Rechercher un client (nom, téléphone, RC, NIF, adresse…)" value="${esc(CQ)}" oninput="CQ=this.value;cu()" autocomplete="off"></div></div>
+  <div class="toolbar"><div class="sr"><input type="search" placeholder="Rechercher un client (nom...)" value="${esc(CQ)}" oninput="CQ=this.value;cu()" autocomplete="off"></div></div>
   <div class="table-wrap">
-    <table class="data-table cx">
-      <thead><tr><th>Entreprise</th><th>Code</th><th>Téléphone</th><th>RC</th><th>NIF</th><th>NIS</th><th>ART</th><th>Adresse</th><th class="center">Dernier bon</th><th class="center">Dernière facture</th><th class="right">Actions</th></tr></thead>
+    <table class="data-table h">
+      <thead><tr><th>Entreprise</th><th class="center">Dernier bon</th><th class="center">Dernière facture</th><th class="right">Actions</th></tr></thead>
       <tbody id="cb"></tbody>
     </table>
   </div>`;
