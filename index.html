@@ -112,8 +112,6 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 .ln input{padding:8px 10px}
 
 .sheet{background:#fff;color:#0f1a33;border:1px solid #e1e6f0;border-radius:var(--r);padding:26px;margin:12px 0;box-shadow:var(--sh-lg);font-size:.95em}
-.sheet-logo-wrap{text-align:center;margin-bottom:10px;background:transparent}
-.sheet .sheet-logo{height:80px;width:auto;margin:0 auto;display:block;object-fit:contain;border-radius:0;box-shadow:none;background:transparent;mix-blend-mode:multiply;image-rendering:auto}
 
 .ent{text-align:center;font-size:.85em;line-height:1.55}
 .ent .nm{font-size:1.5em;font-weight:800;letter-spacing:.02em}
@@ -180,7 +178,6 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 @media(max-width:560px){
   .ln{grid-template-columns:1fr 56px 84px 30px;gap:6px}
   .sheet{padding:16px;font-size:.88em;border-radius:10px}
-  .sheet .sheet-logo{height:64px}
   .cg{grid-template-columns:1fr}
   .ent .nm{font-size:1.25em}
   header{grid-template-columns:auto 1fr auto;padding:6px 10px}
@@ -199,7 +196,6 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
   body{background:#fff}
   main{padding:0;max-width:none}
   .sheet{border:0;margin:0;padding:0;box-shadow:none;border-radius:0}
-  .sheet .sheet-logo{height:80px}
   .sheet .dv tr.fill td{height:200px}
 }
 </style>
@@ -302,8 +298,6 @@ const st = f => f.paid ? ['Payée','ok'] : ['Pas encore payée','ko'];
 const badge = f => { const s = st(f); return `<span class="tag ${s[1]}">${s[0]}</span>`; };
 const touch = x => { x.u = Date.now(); x.syncedAt = 0; return x; };
 const pad = (n, l = 4) => String(n).padStart(l, '0');
-const getLogo = () => S.set.logo || LOGO_ORIG || 'logob2b.jpg';
-const logoFallback = img => { img.onerror = null; img.src = LOGO_SMALL; };
 
 /* ================================================================
    STOCKAGE LOCAL & SYNCHRONISATION AUTO
@@ -834,8 +828,7 @@ P.fv = () => {
   const I = (a, k) => k ? `<div>${a}${esc(k)}</div>` : '';
   return `<div class="np"><h2>Facture ${esc(f.num)} ${badge(f)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="dupF()">Dupliquer</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delF()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
 <div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
-  
-  <div class="ent" style="margin-top:10px;">
+  <div class="ent" style="margin-top:20px;">
     <div class="nm">${esc(s.name || 'Mon entreprise')}</div>
     ${s.capital ? `<div><b>${X.cap}</b>${esc(s.capital)}</div>` : ''}
     ${s.act ? `<div><b>${X.act}</b>${esc(s.act)}</div>` : ''}
@@ -936,7 +929,6 @@ function zoom(i) {
 /* ================= RÉGLAGES ================= */
 const SF = [['name', "Nom de l'entreprise"], ['capital', 'Capital social'], ['act', 'Activité'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['ai', 'A.I n°'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['rib', 'N° de RIB'], ['email', 'Email'], ['addr', 'Adresse']];
 
-// Modification : ajout de oninput="updateSetting(...)" pour la sauvegarde temps réel
 P.s = () => `<h2>Réglages</h2>
 
 <div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4>
@@ -959,7 +951,7 @@ ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><but
 function updateSetting(key, val) {
   S.set[key] = val;
   touch(S.set);
-  save(); // Déclenche la synchronisation automatique 500ms plus tard
+  save();
 }
 
 async function exp() {
