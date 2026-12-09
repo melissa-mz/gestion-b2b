@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Gestion B2B</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <script>
 /* Petit logo (en-tête de l'appli uniquement) */
 const LOGO_SMALL='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgwODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBETHBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAD0AeAMBIgACEQEDEQH/xAAxAAEBAAIDAQEAAAAAAAAAAAAAAwIEAQYHCAUBAQEBAQAAAAAAAAAAAAAAAAABAgP/2gAMAwEAAhADEAAAAPd7RuYshiyE+v8AknU+2Pqjnwv3blrFklxZCAF4XAAPnTv/AKF02vPPf9HdjkAEALwuAJ86x+NpdtkaO5rbZtAAgBeGRVIJVRxKwxxoMs5KqkMQf//EADEQAAIBAwMCBAQEBwAAAAAAAAECAwAEEgURUSAxBhMhQRAUIjIHFWFxFlKCkaGiwf/aAAgBAQABPwCsE4rFeKxXisV4rBeKfyo1LOQAOTX8VeGPmPl/ze083fbDzV33pPKdQyEMD7g1gvFYrxWK8VivFYLx8OOr8TvEdzNqJ0eGQrBEimYA/ez9lNeGPC1xrM8HnxTx6c5kQzR4feg+0A71+HWvT2Guz6DLM8lrnOkGXdDC+3Ue5rjq8f6QbLxdDdzoDZ3c0Bdz9n0EBwf6KsdX8H2zxW8GrabFCL30jhkQLsY+4rwboNzP4wlviUMMM91IdjuVMjnAH91bqPc1x1X1hZ39v5NzEHB/xtT+ANLeQn5q6CHuiPh/soDVp2mWOl2q21lAkUS+yilKsqsrAhhuCDuCOk9zXHTNIYoZZRG0hRC2C+rNsN9hT66kVwX3lkjwYALDKF9XG2+6/cFpb69nmnwmuHjEd2YkEckbI65lHYkfUpG2IqbV1hkhha2kbK4Nu7+ysQu398q07P8ALbAOCHFumQI2O+3Se5rjokkSJGkc7Ko3JqS7ijRXaVwDIU2w3IYe1OySyfLyShmCeZiUB9Adt6S5SVUnWaQo+MYGHoXY7b/8pbLTLaTcQxxtbLmpEQ+nzCe36k01wqNCrO4aQkKpQbkr36T3NcdEhBDI0DOp9DwaaKB1wks2IDFvX+Y++9EIJDL8q4kAOze/bbYUsFvGhjWzbAkNsNwNxRWJswbRjmgRv1Vewp4oXERa2Zingu/dTSsxI3idf36D3Pwzbms35rN+aybmsm5rJuaybmsm5rJuaybms35rN+azbn4f/8QAIREAAQMDBAMAAAAAAAAAAAAAAgABESAhUQMSMUEQYoH/2gAIAQIBAT8A8jpSG8ihukQuLxW5k7C0cNHKkijc/UVz6uvj1Xyr5V80f//EAB4RAQABAgcAAAAAAAAAAAAAAAERACACECEiMDGB/9oACAEDAQE/AM3HugJoZvA1qA6v95f/2Q==';
@@ -967,15 +967,13 @@ ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><but
 <div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
 <button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>`;
 
-// Permet de sauvegarder sans latence en local, et de lancer la synchro intelligemment
 function updateSetting(key, val) {
   S.set[key] = val;
   touch(S.set);
-  saveL(); // Instantané
+  saveL();
   
   if (SESSION && navigator.onLine) {
     clearTimeout(SYNC_TIMER);
-    // Attendre 2 secondes d'inactivité avant d'envoyer au cloud
     SYNC_TIMER = setTimeout(() => syncAll(), 2000); 
   }
 }
@@ -1045,9 +1043,10 @@ function imp(inp) {
   try { const h = await kv('r', 'h'); if (h) { FH = h; fileSync(0); } } catch (e) {}
   try { navigator.storage.persist(); } catch (e) {}
 })();
- <script>
+</script>
+<script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
   }
 </script>
-</script></body></html>
+</body></html>
