@@ -227,9 +227,6 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
       <div id="signup-fields" style="display:none; margin-top:12px;">
         <label>Nom de l'entreprise</label>
         <input type="text" id="signup-company" placeholder="Ex: Oraklick" style="margin-bottom:12px;">
-        
-        <label>Logo de l'entreprise (Optionnel)</label>
-        <input type="file" id="signup-logo" accept="image/*" style="padding:8px; background:var(--bg);">
       </div>
     </div>
 
@@ -251,9 +248,10 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
     <button data-p="f" onclick="nav('f')">Factures</button>
     <button data-p="s" onclick="nav('s')">Réglages</button>
   </nav>
-  <span id="sy" class="m" style="display:inline-flex;gap:8px;justify-content:flex-end">
+  <span id="sy" class="m" style="display:inline-flex;gap:8px;justify-content:flex-end;align-items:center">
     <span id="fy"></span>
-    <span id="cy"></span>
+    <span id="cy" style="font-size:0.9em; opacity:0.8;"></span>
+    <button id="logout-btn" class="btn d tiny" style="display:none; margin:0; padding:4px 10px;" onclick="logoutUser()">Déconnexion</button>
   </span>
 </header>
 <main id="app" style="display:none;"><div class="card" style="text-align:center;padding:40px 16px"><p class="m">Chargement…</p></div></main>
@@ -306,7 +304,7 @@ const getLogo = () => S.set.logo || LOGO_ORIG || 'logob2b.jpg';
 const logoFallback = img => { img.onerror = null; img.src = LOGO_SMALL; };
 
 /* ================================================================
-   STOCKAGE LOCAL (Dexie)
+   STOCKAGE LOCAL & SYNCHRONISATION AUTO
    ================================================================ */
 async function migrateOldIdb() {
   try {
@@ -347,9 +345,21 @@ const kv = async (m, k, v) => {
   await db.kv.put({ k, v });
 };
 
-let W, FH = null, FB = 0;
+let W, FH = null, FB = 0, SYNC_TIMER = null;
 const hasFS = !!window.showSaveFilePicker;
-async function save() { await saveL(); clearTimeout(W); W = setTimeout(() => fileSync(0), 1200); }
+
+async function save() { 
+  await saveL(); 
+  clearTimeout(W); 
+  W = setTimeout(() => fileSync(0), 1200); 
+  
+  // Synchronisation automatique 1 seconde après la dernière modification
+  if (SESSION && navigator.onLine) {
+    clearTimeout(SYNC_TIMER);
+    SYNC_TIMER = setTimeout(() => syncAll(), 1000); 
+  }
+}
+
 const st2 = t => { const e = $('#fy'); if (e) e.textContent = t ? '📁 ' + t : ''; };
 async function okP(ask) {
   const o = { mode: 'readwrite' };
@@ -407,15 +417,11 @@ async function handleLogin() {
   try {
     if (isSignupMode) {
       const companyName = document.getElementById('signup-company').value.trim();
-      const logoFile = document.getElementById('signup-logo').files[0];
       if (!companyName) throw new Error("Veuillez entrer le nom de votre entreprise.");
-
-      let logoBase64 = LOGO_SMALL;
-      if (logoFile) logoBase64 = await rd(logoFile);
 
       const { data, error } = await SB.auth.signUp({
         email, password: pwd,
-        options: { data: { company_name: companyName, logo: logoBase64 } }
+        options: { data: { company_name: companyName } }
       });
       if (error) throw error;
       
@@ -438,6 +444,9 @@ function checkLoginState(session) {
   const main = document.querySelector('main');
   if (!loginScreen || !header || !main) return;
 
+  const logoutBtn = document.getElementById('logout-btn');
+  if (logoutBtn) logoutBtn.style.display = session ? 'inline-block' : 'none';
+
   if (session) {
     loginScreen.style.display = 'none';
     header.style.display = 'grid';
@@ -446,7 +455,6 @@ function checkLoginState(session) {
     const meta = session.user.user_metadata || {};
     if (meta.company_name && !S.set.name) {
       S.set.name = meta.company_name;
-      if (meta.logo) S.set.logo = meta.logo;
       touch(S.set);
       save();
     }
@@ -487,7 +495,6 @@ function initSupabase() {
 }
 
 async function logoutUser() {
-  if (!confirm("Voulez-vous vraiment vous déconnecter ?")) return;
   await SB.auth.signOut();
   SESSION = null;
   S = { clients: [], bons: [], factures: [], paiements: [], del: [], set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 }, syncMeta: { lastPull: {} } };
@@ -575,7 +582,7 @@ async function pullAll() {
       if (clean.u > maxU) maxU = clean.u;
       const l = map.get(clean.id);
       if (!l) map.set(clean.id, clean);
-      else if (l.syncedAt === 0) { /* local en attente, on garde le local */ }
+      else if (l.syncedAt === 0) { /* local en attente */ }
       else if (clean.u > (l.u || 0)) map.set(clean.id, clean);
     });
     S[coll] = [...map.values()].filter(x => !S.del.includes(x.id));
@@ -723,7 +730,6 @@ function saveC() {
   if (!S.clients.includes(c)) S.clients.push(c);
   save();
   nav('c');
-  if (SESSION) syncAll();
 }
 function delC() {
   if (S.bons.some(b => b.c == V.id) || S.factures.some(f => f.c == V.id)) return alert('Client avec bons/factures : suppression impossible.');
@@ -732,7 +738,6 @@ function delC() {
   S.del.push(V.id);
   save();
   nav('c');
-  if (SESSION) syncAll();
 }
 
 /* ================= BONS ================= */
@@ -776,7 +781,6 @@ function saveB(gen) {
   }
   touch(b); touch(S.set); save();
   if (gen) genF(b.id); else nav('b');
-  if (SESSION) syncAll();
 }
 function genF(id) {
   const b = S.bons.find(x => x.id == id);
@@ -787,7 +791,6 @@ function genF(id) {
   b.f = f.id;
   touch(b); touch(S.set); save();
   nav('fv', f.id);
-  if (SESSION) syncAll();
 }
 function dupB() {
   const b = JSON.parse(JSON.stringify(V.d));
@@ -799,7 +802,6 @@ function dupB() {
   S.bons.push(touch(b));
   save();
   nav('bf', b.id);
-  if (SESSION) syncAll();
 }
 function delB() {
   if (V.d.f) return alert('Ce bon a une facture : supprimez d’abord la facture.');
@@ -808,7 +810,6 @@ function delB() {
   S.del.push(V.d.id);
   save();
   nav('b');
-  if (SESSION) syncAll();
 }
 
 /* ================= FACTURES ================= */
@@ -887,8 +888,8 @@ P.fv = () => {
 };
 
 const FV = () => S.factures.find(x => x.id == V.id);
-function setL(l) { const f = FV(); f.lang = l; touch(f); save(); R(); if (SESSION) syncAll(); }
-function togP() { const f = FV(); f.paid = !f.paid; f.pdate = f.paid ? today() : ''; touch(f); save(); R(); if (SESSION) syncAll(); }
+function setL(l) { const f = FV(); f.lang = l; touch(f); save(); R(); }
+function togP() { const f = FV(); f.paid = !f.paid; f.pdate = f.paid ? today() : ''; touch(f); save(); R(); }
 function dupF() {
   const o = FV(), f = JSON.parse(JSON.stringify(o));
   f.id = uid();
@@ -898,7 +899,6 @@ function dupF() {
   S.factures.push(touch(f));
   save();
   nav('fv', f.id);
-  if (SESSION) syncAll();
 }
 function delF() {
   if (!confirm('Supprimer cette facture ?')) return;
@@ -910,7 +910,6 @@ function delF() {
   S.del.push(id);
   save();
   nav('f');
-  if (SESSION) syncAll();
 }
 const rd = file => new Promise(r => {
   const fr = new FileReader();
@@ -932,9 +931,8 @@ async function addS(i) {
   const f = FV();
   for (const x of i.files) f.scans.push(await rd(x));
   touch(f); save(); R();
-  if (SESSION) syncAll();
 }
-function clrS() { if (!confirm('Retirer tous les documents ?')) return; const f = FV(); f.scans = []; touch(f); save(); R(); if (SESSION) syncAll(); }
+function clrS() { if (!confirm('Retirer tous les documents ?')) return; const f = FV(); f.scans = []; touch(f); save(); R(); }
 function zoom(i) { 
   const ovImg = document.querySelector('#ov img');
   if (ovImg && FV().scans) ovImg.src = FV().scans[i]; 
@@ -969,7 +967,6 @@ function saveS() {
   S.set.tva = +$('#s_tva').value || 0;
   touch(S.set); save();
   alert('Réglages enregistrés.');
-  if (SESSION) syncAll();
 }
 async function exp() {
   const j = JSON.stringify(S), n = 'gestion-b2b-' + today() + '.json';
@@ -1005,7 +1002,6 @@ function imp(inp) {
       save();
       alert('Import terminé.');
       nav('hist');
-      if (SESSION) syncAll();
     } catch (e) { alert('Fichier invalide.'); }
   });
 }
