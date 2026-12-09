@@ -270,8 +270,10 @@ const db = new Dexie('gestion_b2b');
 db.version(1).stores({ kv: 'k' });
 
 let SB = null, SESSION = null;
-document.getElementById('main-logo').src = LOGO_SMALL;
-document.getElementById('login-logo').src = LOGO_SMALL;
+setTimeout(() => {
+  const ml = document.getElementById('main-logo'); if (ml) ml.src = LOGO_SMALL;
+  const ll = document.getElementById('login-logo'); if (ll) ll.src = LOGO_SMALL;
+}, 100);
 
 /* ================================================================
    ÉTAT GLOBAL
@@ -434,6 +436,7 @@ function checkLoginState(session) {
   const loginScreen = document.getElementById('login-screen');
   const header = document.querySelector('header');
   const main = document.querySelector('main');
+  if (!loginScreen || !header || !main) return;
 
   if (session) {
     loginScreen.style.display = 'none';
@@ -932,7 +935,12 @@ async function addS(i) {
   if (SESSION) syncAll();
 }
 function clrS() { if (!confirm('Retirer tous les documents ?')) return; const f = FV(); f.scans = []; touch(f); save(); R(); if (SESSION) syncAll(); }
-function zoom(i) { $('#ov img').src = FV().scans[i]; $('#ov').style.display = 'flex'; }
+function zoom(i) { 
+  const ovImg = document.querySelector('#ov img');
+  if (ovImg && FV().scans) ovImg.src = FV().scans[i]; 
+  const ov = document.getElementById('ov');
+  if (ov) ov.style.display = 'flex'; 
+}
 
 /* ================= RÉGLAGES ================= */
 const SF = [['name', "Nom de l'entreprise"], ['capital', 'Capital social'], ['act', 'Activité'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['ai', 'A.I n°'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['rib', 'N° de RIB'], ['email', 'Email'], ['addr', 'Adresse']];
