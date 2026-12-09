@@ -409,9 +409,12 @@ P.hist = () => `<h2>Historique</h2>
 const CF = [['name', "Nom de l'entreprise"], ['code', 'Code client'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['addr', 'Adresse']];
 let CQ = '';
 function cu() {
+  const cb = document.querySelector('#cb');
+  if (!cb) return; // Sécurité : si le tableau n'existe pas, on ne fait rien
+  
   const q = CQ.toLowerCase().trim();
   const list = S.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(c => !q || CF.map(([k]) => c[k] || '').join(' ').toLowerCase().includes(q));
-  $('#cb').innerHTML = list.map(c => {
+  cb.innerHTML = list.map(c => {
     const lastBon = S.bons.filter(b => b.c == c.id).sort((a, b) => b.d.localeCompare(a.d))[0];
     const lastFact = S.factures.filter(f => f.c == c.id).sort((a, b) => b.d.localeCompare(a.d))[0];
     const v = x => x ? esc(x) : '<span class="m">—</span>';
