@@ -234,7 +234,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
    ================================================================ */
 const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
      // <<< à remplir (ex: https://xxxx.supabase.co)
-const SUPABASE_ANON_KEY = ''; // <<< à remplir (clé "anon public")
+const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< à remplir (clé "anon public")
 
 const db = new Dexie('gestion_b2b');
 db.version(1).stores({ kv: 'k' });
@@ -369,7 +369,11 @@ const hrows = () => {
   S.factures.forEach(f => { if (!S.bons.some(b => b.f == f.id)) o.push({ d: f.d, c: f.c, b: null, f }); });
   return o.sort((x, y) => y.d.localeCompare(x.d));
 };
-function hu() {
+  function hu() {
+  const hs = document.getElementById('hs');
+  const hb = document.getElementById('hb');
+  if (!hs || !hb) return; // <-- LA SÉCURITÉ EST ICI
+
   const q = H.q.toLowerCase().trim();
   const rows = hrows().filter(r => {
     const s = r.f ? (r.f.paid ? 'paid' : 'unpaid') : 'tofact';
@@ -380,12 +384,14 @@ function hu() {
   });
   let tot = 0, pd = 0, np = 0, tf = 0;
   rows.forEach(r => { const a = am(r); tot += a; if (!r.f) tf += a; else if (r.f.paid) pd += a; else np += a; });
-  $('#hs').innerHTML = `<div class="stat"><small>Résultats</small><b>${rows.length}</b></div>
+  
+  hs.innerHTML = `<div class="stat"><small>Résultats</small><b>${rows.length}</b></div>
   <div class="stat"><small>Total TTC</small><b>${fm(tot)}</b></div>
   <div class="stat"><small>Encaissé</small><b class="ok">${fm(pd)}</b></div>
   <div class="stat"><small>À encaisser</small><b class="ko">${fm(np)}</b></div>
   <div class="stat"><small>À facturer</small><b class="wa">${fm(tf)}</b></div>`;
-  $('#hb').innerHTML = rows.map(r => `<tr>
+  
+  hb.innerHTML = rows.map(r => `<tr>
     <td>${dt(r.d)}</td>
     <td><b>${esc(cl(r.c).name)}</b></td>
     <td class="center">${r.b ? `<button class="btn view-btn" onclick="nav('bf','${r.b.id}')">Voir le bon</button>` : '<span class="m">—</span>'}</td>
@@ -394,6 +400,7 @@ function hu() {
     <td class="center">${r.f ? badge(r.f) + (r.f.paid && r.f.pdate ? `<div class="m" style="font-size:.78em">le ${dt(r.f.pdate)}</div>` : '') : '<span class="tag wa">À facturer</span>'}</td>
   </tr>`).join('') || `<tr><td colspan="6" class="center m" style="padding:30px">Aucun résultat.</td></tr>`;
 }
+  
 P.hist = () => `<h2>Historique</h2>
 <div class="stats" id="hs"></div>
 <div class="toolbar">
