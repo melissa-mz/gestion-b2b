@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Gestion B2B</title>
+<script>
+/* Petit logo (en-tête de l'appli uniquement) */
+const LOGO_SMALL='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgwODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBETHBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAD0AeAMBIgACEQEDEQH/xAAxAAEBAAIDAQEAAAAAAAAAAAAAAwIEAQYHCAUBAQEBAQAAAAAAAAAAAAAAAAABAgP/2gAMAwEAAhADEAAAAPd7RuYshiyE+v8AknU+2Pqjnwv3blrFklxZCAF4XAAPnTv/AKF02vPPf9HdjkAEALwuAJ86x+NpdtkaO5rbZtAAgBeGRVIJVRxKwxxoMs5KqkMQf//EADEQAAIBAwMCBAQEBwAAAAAAAAECAwAEEgURUSAxBhMhQRAUIjIHFWFxFlKCkaGiwf/aAAgBAQABPwCsE4rFeKxXisV4rBeKfyo1LOQAOTX8VeGPmPl/ze083fbDzV33pPKdQyEMD7g1gvFYrxWK8VivFYLx8OOr8TvEdzNqJ0eGQrBEimYA/ez9lNeGPC1xrM8HnxTx6c5kQzR4feg+0A71+HWvT2Guz6DLM8lrnOkGXdDC+3Ue5rjq8f6QbLxdDdzoDZ3c0Bdz9n0EBwf6KsdX8H2zxW8GrabFCL30jhkQLsY+4rwboNzP4wlviUMMM91IdjuVMjnAH91bqPc1x1X1hZ39v5NzEHB/xtT+ANLeQn5q6CHuiPh/soDVp2mWOl2q21lAkUS+yilKsqsrAhhuCDuCOk9zXHTNIYoZZRG0hRC2C+rNsN9hT66kVwX3lkjwYALDKF9XG2+6/cFpb69nmnwmuHjEd2YkEckbI65lHYkfUpG2IqbV1hkhha2kbK4Nu7+ysQu398q07P8ALbAOCHFumQI2O+3Se5rjokkSJGkc7Ko3JqS7ijRXaVwDIU2w3IYe1OySyfLyShmCeZiUB9Adt6S5SVUnWaQo+MYGHoXY7b/8pbLTLaTcQxxtbLmpEQ+nzCe36k01wqNCrO4aQkKpQbkr36T3NcdEhBDI0DOp9DwaaKB1wks2IDFvX+Y++9EIJDL8q4kAOze/bbYUsFvGhjWzbAkNsNwNxRWJswbRjmgRv1Vewp4oXERa2Zingu/dTSsxI3idf36D3Pwzbms35rN+aybmsm5rJuaybmsm5rJuaybms35rN+azbn4f/8QAIREAAQMDBAMAAAAAAAAAAAAAAgABESAhUQMSMUEQYoH/2gAIAQIBAT8A8jpSG8ihukQuLxW5k7C0cNHKkijc/UVz6uvj1Xyr5V80f//EAB4RAQABAgcAAAAAAAAAAAAAAAERACACECEiMDGB/9oACAEDAQE/AM3HugJoZvA1qA6v95f/2Q==';
+const LOGO_ORIG='';
+(function(){
+  [['icon'],['apple-touch-icon']].forEach(([r])=>{const l=document.createElement('link');l.rel=r;if(r=='icon')l.type='image/jpeg';l.href=LOGO_SMALL;document.head.appendChild(l)});
+})();
+</script>
+
+<!-- ========================================================== -->
+<!-- AJOUT 1 : Bibliothèques Dexie.js + Supabase JS             -->
+<!-- ========================================================== -->
+<script src="https://unpkg.com/dexie@4.0.8/dist/dexie.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f5fa; --c:#ffffff; --t:#0f1a33; --m:#64708c;
+  --p:#16295a; --pt:#ffffff;
+  --b:#e1e6f0;
+  --ok:#059669; --wa:#d97706; --ko:#dc2626;
+  --sh:0 1px 2px rgba(15,26,51,.04),0 2px 6px rgba(15,26,51,.05);
+  --sh-lg:0 6px 24px rgba(15,26,51,.08);
+  --r:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;
+  background:var(--bg);color:var(--t);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+::selection{background:color-mix(in srgb,var(--p) 30%,transparent)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--b);border-radius:10px;border:2px solid var(--bg)}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+
+header{
+  position:sticky;top:0;z-index:5;
+  background:var(--c);
+  background:color-mix(in srgb,var(--c) 88%,transparent);
+  backdrop-filter:blur(14px) saturate(150%);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  border-bottom:1px solid var(--b);
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:8px;padding:8px 14px;overflow-x:auto;
+}
+header .logo{
+  height:52px;width:auto;border-radius:11px;justify-self:start;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+}
+nav{
+  display:flex;gap:2px;justify-content:center;justify-self:center;
+  padding:3px;background:color-mix(in srgb,var(--bg) 70%,transparent);
+  border-radius:12px;border:1px solid var(--b);
+}
+nav button{
+  background:none;border:0;color:var(--m);
+  padding:7px 13px;border-radius:9px;font:inherit;font-weight:500;
+  cursor:pointer;white-space:nowrap;
+}
+nav button.on{background:var(--p);color:var(--pt)}
+
+main{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
+h2{margin:8px 0 16px;font-size:1.4rem;font-weight:650}
+h4{margin:16px 0 8px;font-size:.95rem;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.04em}
+
+.card{background:var(--c);border:1px solid var(--b);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:11px 8px;border-top:1px solid var(--b);cursor:pointer;flex-wrap:wrap}
+.card>.row:first-of-type{border-top:0}
+
+.m{color:var(--m);font-size:.9em}
+.ok{color:var(--ok)}.wa{color:var(--wa)}.ko{color:var(--ko)}
+.tag{font-size:.75em;font-weight:500;padding:3px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;background:color-mix(in srgb,currentColor 10%,transparent)}
+
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--b);border-radius:9px;background:color-mix(in srgb,var(--bg) 60%,var(--c))}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent);background:var(--c)}
+label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight:500}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+
+.btn{background:var(--p);color:var(--pt);border:0;border-radius:9px;padding:9px 16px;font-weight:500;cursor:pointer;margin:4px 6px 4px 0;font-size:0.95em}
+.btn.s{background:none;color:var(--t);border:1px solid var(--b)}
+.btn.d{background:none;color:var(--ko);border:1px solid color-mix(in srgb,var(--ko) 45%,transparent)}
+.btn.tiny{padding:5px 10px;font-size:.8em;margin:0}
+
+.btn.view-btn {
+  background: color-mix(in srgb, var(--p) 8%, transparent);
+  color: var(--p);
+  border: 1px solid color-mix(in srgb, var(--p) 30%, transparent);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 0.8em;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s;
+  display: inline-block;
+  margin: 0;
+  white-space: nowrap;
+}
+.btn.view-btn:hover { background: var(--p); color: var(--pt); }
+
+.ln{display:grid;grid-template-columns:1fr 70px 100px 32px;gap:8px;margin-bottom:8px;align-items:center}
+.ln input{padding:8px 10px}
+
+.sheet{background:#fff;color:#0f1a33;border:1px solid #e1e6f0;border-radius:var(--r);padding:26px;margin:12px 0;box-shadow:var(--sh-lg);font-size:.95em}
+.sheet-logo-wrap{text-align:center;margin-bottom:10px;background:transparent}
+.sheet .sheet-logo{height:80px;width:auto;margin:0 auto;display:block;object-fit:contain;border-radius:0;box-shadow:none;background:transparent;mix-blend-mode:multiply;image-rendering:auto}
+
+.ent{text-align:center;font-size:.85em;line-height:1.55}
+.ent .nm{font-size:1.5em;font-weight:800;letter-spacing:.02em}
+.cadre{border:1px solid #1c2640;border-radius:14px;padding:10px 16px;margin-top:14px}
+.cadre h3{text-align:center;font-size:1.5em;margin:4px 0 10px;font-weight:700}
+.cg{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4px 16px;font-size:.9em}
+.cg div{overflow-wrap:anywhere}
+
+.sheet table.dv{width:100%;min-width:600px;border-collapse:collapse;table-layout:fixed;margin:6px 0 0}
+.sheet .dv th{border:1px solid #1c2640;background:#fff;font-weight:700;font-size:.8em;padding:6px;text-align:center}
+.sheet .dv td{border:0;border-left:1px solid #1c2640;border-right:1px solid #1c2640;padding:5px 6px;vertical-align:top;font-size:.88em;overflow-wrap:anywhere}
+.sheet .dv tr.fill td{height:240px}
+.sheet .dv tbody tr:last-child td{border-bottom:1px solid #1c2640}
+.sheet .dv td.r{text-align:end;font-variant-numeric:tabular-nums}
+.sheet .dv td.c{text-align:center}
+
+.ft{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:8px}
+.pill{display:inline-block;border:1px solid #1c2640;border-radius:99px;padding:3px 18px;margin:0 8px 8px 0;font-size:.85em}
+.sheet table.tx{width:auto;border-collapse:collapse;margin:4px 0 0}
+.sheet .tx th,.sheet .tx td{border:1px solid #1c2640;padding:4px 12px;font-size:.85em;text-align:center;background:#fff}
+.tot{min-width:270px;font-variant-numeric:tabular-nums}
+.tot div{display:flex;justify-content:space-between;gap:24px;padding:4px 10px;border:1px solid #1c2640;border-top:0}
+.tot div:first-child{border-top:1px solid #1c2640}
+.tot div:last-child{font-weight:700}
+.arr{margin-top:18px;font-size:.9em}
+.sign{border:1px solid #1c2640;border-radius:8px;height:90px;margin-top:20px}
+
+.table-wrap { overflow-x: auto; background: var(--c); border-radius: var(--r); border: 1px solid var(--b); box-shadow: var(--sh); margin-bottom: 12px; }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; min-width: 650px; }
+.data-table th, .data-table td { padding: 12px 16px; border-bottom: 1px solid var(--b); vertical-align: middle; }
+.data-table th { background: color-mix(in srgb, var(--bg) 50%, var(--c)); font-weight: 600; color: var(--m); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--b); white-space:nowrap; }
+.data-table tbody tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: color-mix(in srgb, var(--p) 4%, transparent); }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table .center { text-align: center; }
+.data-table .right { text-align: right; }
+.data-table.h{min-width:720px}
+.data-table.cx{min-width:1150px}
+.data-table.cx td{font-size:.92em}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--c);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh)}
+.stat small{display:block;color:var(--m);font-size:.75em;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.stat b{font-size:1.15em;font-variant-numeric:tabular-nums}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px}
+.toolbar .sr{flex:1 1 240px}
+.toolbar label{margin:0 0 3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{background:var(--c);border:1px solid var(--b);color:var(--m);padding:6px 14px;border-radius:99px;cursor:pointer;font-weight:500;font-size:.88em}
+.chip.on{background:var(--p);border-color:var(--p);color:var(--pt)}
+
+.th{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.th img{height:96px;border-radius:8px;border:1px solid var(--b);cursor:pointer}
+
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
+#ov img{max-width:96vw;max-height:96vh;border-radius:10px}
+
+#warn{background:linear-gradient(135deg,#e02424,#b81e1e);color:#fff;padding:10px 14px;display:none;font-size:.9em;text-align:center;font-weight:500}
+#err{display:none;background:#7a1010;color:#fff;padding:12px 14px;font:13px/1.4 ui-monospace,monospace;white-space:pre-wrap}
+
+.ov-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#sy{font-size:.75em;opacity:.85;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--bg) 60%,transparent);border:1px solid var(--b);justify-self:end;white-space:nowrap}
+
+@media(max-width:560px){
+  .ln{grid-template-columns:1fr 56px 84px 30px;gap:6px}
+  .sheet{padding:16px;font-size:.88em;border-radius:10px}
+  .sheet .sheet-logo{height:64px}
+  .cg{grid-template-columns:1fr}
+  .ent .nm{font-size:1.25em}
+  header{grid-template-columns:auto 1fr auto;padding:6px 10px}
+  header .logo{height:40px;border-radius:9px}
+  nav{justify-self:end;padding:2px}
+  nav button{padding:7px 10px;font-size:.87em}
+  h2{font-size:1.2rem}
+  main{padding:12px 10px 32px}
+  .btn{padding:8px 12px;font-size:.93em}
+  .data-table th, .data-table td { padding: 10px 12px; }
+}
+
+@page{size:A4;margin:12mm}
+@media print{
+  header,.np,#warn,#err{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .sheet{border:0;margin:0;padding:0;box-shadow:none;border-radius:0}
+  .sheet .sheet-logo{height:80px}
+  .sheet .dv tr.fill td{height:200px}
+}
+</style>
+</head><body>
+<div id="err"></div>
+<script>
+addEventListener('error',e=>{const d=document.getElementById('err');d.style.display='block';d.textContent+=(e.message||e.reason||'Erreur')+' @ ligne '+(e.lineno||'?')+'\n'});
+addEventListener('unhandledrejection',e=>{const d=document.getElementById('err');d.style.display='block';d.textContent+='Promise : '+(e.reason?.message||e.reason)+'\n'});
+</script>
+<div id="warn">Le stockage du navigateur n’est pas disponible : les données ne seront pas conservées.</div>
+
+<header>
+  <img id="main-logo" alt="Logo" class="logo">
+  <nav>
+    <button data-p="hist" onclick="nav('hist')">Historique</button>
+    <button data-p="c" onclick="nav('c')">Clients</button>
+    <button data-p="b" onclick="nav('b')">Bons</button>
+    <button data-p="f" onclick="nav('f')">Factures</button>
+    <button data-p="s" onclick="nav('s')">Réglages</button>
+  </nav>
+  <span id="sy" class="m" style="display:inline-flex;gap:8px;justify-content:flex-end">
+    <span id="fy"></span>
+    <span id="cy"></span>
+  </span>
+</header>
+<main id="app"><div class="card" style="text-align:center;padding:40px 16px"><p class="m">Chargement…</p></div></main>
+<div id="ov" onclick="this.style.display='none'"><img alt=""></div>
+
+<script>
+/* ================================================================
+   AJOUT 2 : Configuration Supabase + Dexie (local, sans limite)
+   ================================================================ */
+const SUPABASE_URL = '';      // <<< à remplir (ex: https://xxxx.supabase.co)
+const SUPABASE_ANON_KEY = ''; // <<< à remplir (clé "anon public")
+
+const db = new Dexie('gestion_b2b');
+db.version(1).stores({ kv: 'k' });
+
+let SB = null, SESSION = null;
+
+/* Migration depuis l'ancienne base "b2b" (version précédente) */
+async function migrateOldIdb() {
+  try {
+    const old = await new Promise((res, rej) => {
+      const req = indexedDB.open('b2b');
+      req.onupgradeneeded = () => { try { req.result.close(); } catch(e){} rej(); };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej();
+    });
+    const data = await new Promise((res, rej) => {
+      try {
+        const tx = old.transaction('k', 'readonly');
+        const r = tx.objectStore('k').get('s');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej();
+      } catch(e){ rej(e); }
+    });
+    old.close();
+    if (data) {
+      const exists = await db.kv.get('s');
+      if (!exists) await db.kv.put({ k: 's', v: data });
+    }
+  } catch (e) {}
+}
+
+/* ================================================================
+   ÉTAT GLOBAL
+   ================================================================ */
+document.getElementById('main-logo').src = LOGO_SMALL;
+
+let S = {
+  clients: [], bons: [], factures: [], paiements: [], del: [],
+  set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 },
+  syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, paiements: 0 } }
+};
+let V = { p: 'hist' };
+
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm = n => (+n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DA';
+const today = () => new Date().toISOString().slice(0, 10);
+const dt = d => d ? d.split('-').reverse().join('/') : '';
+const cl = id => S.clients.find(c => c.id == id) || { name: '(supprimé)' };
+const T = x => {
+  const ht = x.l.reduce((a, l) => a + (+l.q || 0) * (+l.p || 0), 0);
+  const v = ht * (+x.tva || 0) / 100;
+  const t = +x.t || 0;
+  return { ht, v, t, ttc: ht + v + t };
+};
+const st = f => f.paid ? ['Payée','ok'] : ['Pas encore payée','ko'];
+const badge = f => { const s = st(f); return `<span class="tag ${s[1]}">${s[0]}</span>`; };
+/* touch() marque aussi la donnée comme non synchronisée */
+const touch = x => { x.u = Date.now(); x.syncedAt = 0; return x; };
+const pad = (n, l = 4) => String(n).padStart(l, '0');
+const getLogo = () => LOGO_ORIG || 'logob2b.jpg';
+const logoFallback = img => { img.onerror = null; img.src = LOGO_SMALL; };
+
+/* ================================================================
+   STOCKAGE LOCAL (Dexie)
+   ================================================================ */
+async function load() {
+  try { const r = await db.kv.get('s'); if (r) return r.v; } catch (e) {}
+  try { const t = localStorage.getItem('b2b'); if (t) return JSON.parse(t); } catch (e) {}
+}
+async function saveL() {
+  let ok = 0;
+  try { await db.kv.put({ k: 's', v: S }); ok = 1; } catch (e) {}
+  if (!ok) try { localStorage.setItem('b2b', JSON.stringify(S)); ok = 1; } catch (e) {}
+  if (!ok) $('#warn').style.display = 'block';
+}
+const kv = async (m, k, v) => {
+  if (m === 'r') { const r = await db.kv.get(k); return r ? r.v : undefined; }
+  await db.kv.put({ k, v });
+};
+
+let W, FH = null, FB = 0;
+const hasFS = !!window.showSaveFilePicker;
+async function save() { await saveL(); clearTimeout(W); W = setTimeout(() => fileSync(0), 1200); }
+const st2 = t => { const e = $('#fy'); if (e) e.textContent = t ? '📁 ' + t : ''; };
+async function okP(ask) {
+  const o = { mode: 'readwrite' };
+  if (await FH.queryPermission(o) == 'granted') return true;
+  return ask && await FH.requestPermission(o) == 'granted';
+}
+async function fileSync(ask) {
+  if (!FH || FB) return; FB = 1;
+  try {
+    if (!await okP(ask)) { st2('Fichier à reconnecter'); FB = 0; return; }
+    const t = await (await FH.getFile()).text();
+    if (t.trim()) try { merge(JSON.parse(t)); await saveL(); } catch (e) {}
+    const j = JSON.stringify(S);
+    if (j !== t) { const w = await FH.createWritable(); await w.write(j); await w.close(); }
+    st2('à jour ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
+    if (['hist','c','b','f'].includes(V.p)) R();
+  } catch (e) { st2('Erreur : ' + e.message); }
+  FB = 0;
+}
+async function pickF() {
+  try {
+    FH = await showSaveFilePicker({ suggestedName: 'gestion-b2b-donnees.json', types: [{ accept: { 'application/json': ['.json'] } }] });
+    await kv('w', 'h', FH);
+    await fileSync(1);
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fileSync(0); });
+
+const TAB = { hist:'hist', c:'c', cf:'c', b:'b', bf:'b', f:'f', fv:'f', s:'s' };
+function nav(p, id) { V = { p, id }; R(); scrollTo(0, 0); }
+function R() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p == TAB[V.p]));
+  $('#app').innerHTML = P[V.p]();
+  if (V.p == 'bf') tt();
+  if (V.p == 'hist') hu();
+  if (V.p == 'c') cu();
+  if (V.p == 's') updateAuthUI();
+}
+const P = {};
+
+/* ================= HISTORIQUE ================= */
+let H = { q: '', f: 'all' };
+const am = r => T(r.f || r.b).ttc;
+const hrows = () => {
+  const o = [];
+  S.bons.forEach(b => o.push({ d: b.d, c: b.c, b, f: S.factures.find(x => x.id == b.f) || null }));
+  S.factures.forEach(f => { if (!S.bons.some(b => b.f == f.id)) o.push({ d: f.d, c: f.c, b: null, f }); });
+  return o.sort((x, y) => y.d.localeCompare(x.d));
+};
+function hu() {
+  const q = H.q.toLowerCase().trim();
+  const rows = hrows().filter(r => {
+    const s = r.f ? (r.f.paid ? 'paid' : 'unpaid') : 'tofact';
+    if (H.f != 'all' && H.f != s) return false;
+    if (!q) return true;
+    const c = cl(r.c);
+    return [c.name, c.tel, c.rc, r.b && r.b.num, r.f && r.f.num, dt(r.d), fm(am(r)), r.f ? (r.f.paid ? 'payée' : 'pas encore payée') : 'à facturer'].join(' ').toLowerCase().includes(q);
+  });
+  let tot = 0, pd = 0, np = 0, tf = 0;
+  rows.forEach(r => { const a = am(r); tot += a; if (!r.f) tf += a; else if (r.f.paid) pd += a; else np += a; });
+  $('#hs').innerHTML = `<div class="stat"><small>Résultats</small><b>${rows.length}</b></div>
+  <div class="stat"><small>Total TTC</small><b>${fm(tot)}</b></div>
+  <div class="stat"><small>Encaissé</small><b class="ok">${fm(pd)}</b></div>
+  <div class="stat"><small>À encaisser</small><b class="ko">${fm(np)}</b></div>
+  <div class="stat"><small>À facturer</small><b class="wa">${fm(tf)}</b></div>`;
+  $('#hb').innerHTML = rows.map(r => `<tr>
+    <td>${dt(r.d)}</td>
+    <td><b>${esc(cl(r.c).name)}</b></td>
+    <td class="center">${r.b ? `<button class="btn view-btn" onclick="nav('bf','${r.b.id}')">Voir le bon</button>` : '<span class="m">—</span>'}</td>
+    <td class="center">${r.f ? `<button class="btn view-btn" onclick="nav('fv','${r.f.id}')">Voir la facture</button>` : '<span class="m">—</span>'}</td>
+    <td class="right"><b>${fm(am(r))}</b></td>
+    <td class="center">${r.f ? badge(r.f) + (r.f.paid && r.f.pdate ? `<div class="m" style="font-size:.78em">le ${dt(r.f.pdate)}</div>` : '') : '<span class="tag wa">À facturer</span>'}</td>
+  </tr>`).join('') || `<tr><td colspan="6" class="center m" style="padding:30px">Aucun résultat.</td></tr>`;
+}
+P.hist = () => `<h2>Historique</h2>
+<div class="stats" id="hs"></div>
+<div class="toolbar">
+  <div class="sr"><label>Recherche</label><input type="search" id="hq" placeholder="Entreprise, n° bon, n° facture, date, montant, payée…" value="${esc(H.q)}" oninput="H.q=this.value;hu()" autocomplete="off"></div>
+  <button class="btn s" style="margin:0" onclick="H={q:'',f:'all'};R()">Réinitialiser</button>
+</div>
+<div class="chips">${[['all','Tous'],['unpaid','Non payées'],['paid','Payées'],['tofact','À facturer']].map(([k, l]) => `<button class="chip ${H.f == k ? 'on' : ''}" onclick="H.f='${k}';R()">${l}</button>`).join('')}</div>
+<div class="table-wrap"><table class="data-table h">
+<thead><tr><th>Date</th><th>Entreprise</th><th class="center">Bon</th><th class="center">Facture</th><th class="right">Montant TTC</th><th class="center">Paiement</th></tr></thead>
+<tbody id="hb"></tbody></table></div>`;
+
+/* ================= CLIENTS ================= */
+const CF = [['name', "Nom de l'entreprise"], ['code', 'Code client'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['addr', 'Adresse']];
+let CQ = '';
+function cu() {
+  const q = CQ.toLowerCase().trim();
+  const list = S.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(c => !q || CF.map(([k]) => c[k] || '').join(' ').toLowerCase().includes(q));
+  $('#cb').innerHTML = list.map(c => {
+    const lastBon = S.bons.filter(b => b.c == c.id).sort((a, b) => b.d.localeCompare(a.d))[0];
+    const lastFact = S.factures.filter(f => f.c == c.id).sort((a, b) => b.d.localeCompare(a.d))[0];
+    const v = x => x ? esc(x) : '<span class="m">—</span>';
+    return `<tr>
+      <td><b>${esc(c.name)}</b></td>
+      <td>${v(c.code)}</td>
+      <td>${v(c.tel)}</td>
+      <td>${v(c.rc)}</td>
+      <td>${v(c.nif)}</td>
+      <td>${v(c.nis)}</td>
+      <td>${v(c.art)}</td>
+      <td>${v(c.addr)}</td>
+      <td class="center">${lastBon ? `<button class="btn view-btn" onclick="nav('bf','${lastBon.id}')">Voir le bon</button>` : '<span class="m">Aucun</span>'}</td>
+      <td class="center">${lastFact ? `<button class="btn view-btn" onclick="nav('fv','${lastFact.id}')">Voir la facture</button>` : '<span class="m">Aucune</span>'}</td>
+      <td class="right"><button class="btn s tiny" onclick="nav('cf','${c.id}')">Modifier</button></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="11" class="center m" style="padding:30px">Aucun client.</td></tr>`;
+}
+P.c = () => {
+  if (!S.clients.length) {
+    return `<h2>Clients</h2><div class="card" style="text-align:center;padding:40px"><p class="m">Aucun client pour le moment.</p><button class="btn" onclick="nav('cf')">Créer un client</button></div>`;
+  }
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
+    <h2 style="margin:0">Clients</h2>
+    <button class="btn" onclick="nav('cf')">+ Nouveau client</button>
+  </div>
+  <div class="toolbar"><div class="sr"><input type="search" placeholder="Rechercher un client (nom, téléphone, RC, NIF, adresse…)" value="${esc(CQ)}" oninput="CQ=this.value;cu()" autocomplete="off"></div></div>
+  <div class="table-wrap">
+    <table class="data-table cx">
+      <thead><tr><th>Entreprise</th><th>Code</th><th>Téléphone</th><th>RC</th><th>NIF</th><th>NIS</th><th>ART</th><th>Adresse</th><th class="center">Dernier bon</th><th class="center">Dernière facture</th><th class="right">Actions</th></tr></thead>
+      <tbody id="cb"></tbody>
+    </table>
+  </div>`;
+};
+P.cf = () => {
+  const c = S.clients.find(x => x.id == V.id) || {};
+  return `<h2>${V.id ? 'Fiche client' : 'Nouveau client'}</h2><div class="card"><div class="g">` +
+    CF.map(([k, l]) => `<div><label>${l}</label><input id="c_${k}" value="${esc(c[k] || '')}"></div>`).join('') +
+    `</div>
+<button class="btn" onclick="saveC()">Enregistrer</button><button class="btn s" onclick="nav('c')">Annuler</button>${V.id ? `<button class="btn d" onclick="delC()">Supprimer</button>` : ''}</div>`;
+};
+function saveC() {
+  const c = S.clients.find(x => x.id == V.id) || { id: uid() };
+  CF.forEach(([k]) => c[k] = $('#c_' + k).value.trim());
+  if (!c.name) return alert('Nom obligatoire.');
+  touch(c);
+  if (!S.clients.includes(c)) S.clients.push(c);
+  save();
+  nav('c');
+  if (SESSION) syncAll();
+}
+function delC() {
+  if (S.bons.some(b => b.c == V.id) || S.factures.some(f => f.c == V.id)) return alert('Client avec bons/factures : suppression impossible.');
+  if (!confirm('Supprimer ?')) return;
+  S.clients = S.clients.filter(c => c.id != V.id);
+  S.del.push(V.id);
+  save();
+  nav('c');
+  if (SESSION) syncAll();
+}
+
+/* ================= BONS ================= */
+P.b = () => `<h2>Bons de commande</h2><button class="btn" onclick="nav('bf')">Nouveau bon</button><div class="card">` +
+  (S.bons.slice().sort((a, b) => b.d.localeCompare(a.d)).map(b => `<div class="row" onclick="nav('bf','${b.id}')"><span><b>${esc(b.num)}</b> ${esc(cl(b.c).name)}</span><span>${fm(T(b).ttc)}</span><span class="tag m">${b.f ? 'Facturé' : 'À facturer'}</span></div>`).join('') || '<span class="m">Aucun bon.</span>') + '</div>';
+P.bf = () => {
+  if (!V.d) {
+    const b = S.bons.find(x => x.id == V.id);
+    V.d = b ? JSON.parse(JSON.stringify(b)) : { id: uid(), num: '', c: V.pre || '', d: today(), l: [{ d: '', q: 1, p: 0 }], tva: S.set.tva, t: 0, f: null };
+  }
+  const d = V.d;
+  return `<h2>${d.num ? 'Bon ' + esc(d.num) : 'Nouveau bon'}</h2><div class="card"><div class="g">
+<div><label>Entreprise cliente</label><select name="c" oninput="sd(this)"><option value="">Choisir…</option>${S.clients.map(c => `<option value="${c.id}" ${c.id == d.c ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+<div><label>Date</label><input type="date" name="d" value="${d.d}" oninput="sd(this)"></div></div>
+<h4>Produits commandés</h4>${d.l.map((l, i) => `<div class="ln"><input placeholder="Désignation" value="${esc(l.d)}" data-i="${i}" data-k="d" oninput="ul(this)"><input type="number" min="0" step="any" value="${l.q}" data-i="${i}" data-k="q" oninput="ul(this)"><input type="number" min="0" step="any" value="${l.p}" data-i="${i}" data-k="p" oninput="ul(this)"><button class="btn d" style="margin:0;padding:4px" onclick="rl(${i})">×</button></div>`).join('')}
+<div class="m">Désignation, quantité, prix unitaire HT</div><button class="btn s" onclick="al()">Ajouter une ligne</button>
+<div class="g"><div><label>TVA (%)</label><input type="number" step="any" name="tva" value="${d.tva}" oninput="sd(this)"></div><div><label>Timbre fiscal (DA)</label><input type="number" step="any" name="t" value="${d.t}" oninput="sd(this)"></div></div>
+<div id="tt" style="margin:12px 0;text-align:right"></div>
+<button class="btn" onclick="saveB()">Enregistrer</button><button class="btn" onclick="saveB(1)">${d.f ? 'Voir la facture' : 'Enregistrer et générer la facture'}</button><button class="btn s" onclick="nav('b')">Retour</button>
+${S.bons.some(b => b.id == d.id) ? `<button class="btn s" onclick="dupB()">Dupliquer</button><button class="btn d" onclick="delB()">Supprimer</button>` : ''}</div>`;
+};
+function tt() { const e = $('#tt'); if (!e) return; const t = T(V.d); e.innerHTML = `HT ${fm(t.ht)} · TVA ${fm(t.v)} · Timbre ${fm(t.t)}<br><b style="font-size:1.15em">Total TTC ${fm(t.ttc)}</b>`; }
+const sd = e => { V.d[e.name] = e.value; tt(); };
+const ul = e => { V.d.l[e.dataset.i][e.dataset.k] = e.value; tt(); };
+const al = () => { V.d.l.push({ d: '', q: 1, p: 0 }); R(); tt(); };
+const rl = i => { V.d.l.splice(i, 1); if (!V.d.l.length) V.d.l.push({ d: '', q: 1, p: 0 }); R(); };
+function saveB(gen) {
+  const d = V.d;
+  if (!d.c) return alert('Choisissez une entreprise.');
+  d.l = d.l.filter(l => l.d.trim() || +l.p);
+  if (!d.l.length) return alert('Au moins un produit.');
+  let b = S.bons.find(x => x.id == d.id);
+  if (b) {
+    if (b.f && !confirm('Bon déjà facturé : la facture ne sera pas modifiée. Continuer ?')) return;
+    Object.assign(b, d);
+  } else {
+    d.num = 'BC-' + d.d.slice(0, 4) + '-' + pad(S.set.nb++);
+    S.set.u = Date.now();
+    b = d;
+    S.bons.push(b);
+  }
+  touch(b); touch(S.set); save();
+  if (gen) genF(b.id); else nav('b');
+  if (SESSION) syncAll();
+}
+function genF(id) {
+  const b = S.bons.find(x => x.id == id);
+  if (b.f && S.factures.some(f => f.id == b.f)) return nav('fv', b.f);
+  const f = { id: uid(), num: 'FA-' + today().slice(0, 4) + '-' + pad(S.set.nf++), b: b.id, c: b.c, d: today(), l: JSON.parse(JSON.stringify(b.l)), tva: b.tva, t: b.t, scans: [] };
+  S.set.u = Date.now();
+  S.factures.push(touch(f));
+  b.f = f.id;
+  touch(b); touch(S.set); save();
+  nav('fv', f.id);
+  if (SESSION) syncAll();
+}
+function dupB() {
+  const b = JSON.parse(JSON.stringify(V.d));
+  b.id = uid();
+  b.num = 'BC-' + today().slice(0, 4) + '-' + pad(S.set.nb++);
+  b.d = today();
+  b.f = null;
+  S.set.u = Date.now();
+  S.bons.push(touch(b));
+  save();
+  nav('bf', b.id);
+  if (SESSION) syncAll();
+}
+function delB() {
+  if (V.d.f) return alert('Ce bon a une facture : supprimez d’abord la facture.');
+  if (!confirm('Supprimer ce bon ?')) return;
+  S.bons = S.bons.filter(b => b.id != V.d.id);
+  S.del.push(V.d.id);
+  save();
+  nav('b');
+  if (SESSION) syncAll();
+}
+
+/* ================= FACTURES ================= */
+P.f = () => `<h2>Factures</h2><div class="card">` +
+  (S.factures.slice().sort((a, b) => b.d.localeCompare(a.d)).map(f => `<div class="row" onclick="nav('fv','${f.id}')"><span><b>${esc(f.num)}</b> ${esc(cl(f.c).name)}</span><span>${fm(T(f).ttc)}</span>${badge(f)}</div>`).join('') || '<span class="m">Aucune facture.</span>') + '</div>';
+const DI = {
+  fr: { inv:'FACTURE N°', date:'Date', des:'Désignation', qty:'Qté', pu:'PU HT', tht:'Total HT', tva:'TVA', tim:'Timbre', ttc:'Total TTC', tel:'Tél : ', rc:'RC : ', nif:'NIF : ', nis:'NIS : ', art:'ART : ', cur:' DA' },
+  ar: { inv:'فاتورة رقم', date:'التاريخ', des:'البيان', qty:'الكمية', pu:'سعر الوحدة (دون رسم)', tht:'المبلغ خارج الرسم', tva:'الرسم على القيمة المضافة', tim:'حق الطابع', ttc:'المبلغ الإجمالي بالرسم', tel:'الهاتف : ', rc:'السجل التجاري : ', nif:'رقم التعريف الجبائي : ', nis:'رقم التعريف الإحصائي : ', art:'رقم المادة : ', cur:' دج' }
+};
+const NL = x => {
+  const u = ['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  const t = ['','','vingt','trente','quarante','cinquante','soixante'];
+  const c2 = n => { if (n < 20) return u[n]; const d = Math.floor(n / 10), r = n % 10; if (d < 7) return t[d] + (r == 1 ? ' et un' : r ? '-' + u[r] : ''); if (d == 7) return 'soixante' + (r == 1 ? ' et onze' : '-' + u[10 + r]); return 'quatre-vingt' + (d == 8 ? (r ? '-' + u[r] : 's') : '-' + u[10 + r]); };
+  const c3 = n => { const h = Math.floor(n / 100), r = n % 100; return (h ? (h > 1 ? u[h] + ' ' : '') + 'cent' + (r ? ' ' : '') : '') + (r ? c2(r) : ''); };
+  const da = Math.floor(x + 1e-9), ce = Math.round((x - da) * 100);
+  if (!da && !ce) return 'Zéro';
+  const m = Math.floor(da / 1e6), k = Math.floor(da % 1e6 / 1000), r = da % 1000;
+  let s = [m ? c3(m) + ' million' + (m > 1 ? 's' : '') : '', k ? (k == 1 ? 'mille' : c3(k) + ' mille') : '', r ? c3(r) : ''].filter(Boolean).join(' ');
+  if (ce) s += (s ? ' et ' : '') + c2(ce) + ' centimes';
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
+P.fv = () => {
+  const f = S.factures.find(x => x.id == V.id); if (!f) return P.f();
+  const c = cl(f.c), s = S.set, t = T(f), A = f.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
+  const M = n => fm(n).replace(' DA', D.cur), N = n => fm(n).replace(' DA', '');
+  const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقفت هذه الفاتورة عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
+    : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'FACTURE arrêtée à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
+  const I = (a, k) => k ? `<div>${a}${esc(k)}</div>` : '';
+  return `<div class="np"><h2>Facture ${esc(f.num)} ${badge(f)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="dupF()">Dupliquer</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delF()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
+<div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
+  <div class="sheet-logo-wrap"><img src="${getLogo()}" onerror="logoFallback(this)" class="sheet-logo" alt="Logo"></div>
+  <div class="ent">
+    <div class="nm">${esc(s.name || 'Mon entreprise')}</div>
+    ${s.capital ? `<div><b>${X.cap}</b>${esc(s.capital)}</div>` : ''}
+    ${s.act ? `<div><b>${X.act}</b>${esc(s.act)}</div>` : ''}
+    ${s.addr ? `<div>${esc(s.addr)}</div>` : ''}
+    <div>${s.rc ? `<b>${D.rc}</b>${esc(s.rc)}` : ''}${s.rc && s.ai ? ' &nbsp;·&nbsp; ' : ''}${s.ai ? `<b>${X.ai}</b>${esc(s.ai)}` : ''}</div>
+    <div>${s.nis ? `<b>${D.nis}</b>${esc(s.nis)}` : ''}${s.nis && s.nif ? ' &nbsp;·&nbsp; ' : ''}${s.nif ? `<b>${D.nif}</b>${esc(s.nif)}` : ''}${s.art ? ` &nbsp;·&nbsp; <b>${D.art}</b>${esc(s.art)}` : ''}</div>
+    ${s.rib ? `<div><b>${X.rib}</b>${esc(s.rib)}</div>` : ''}
+    ${s.tel || s.email ? `<div>${s.tel ? `${D.tel}${esc(s.tel)}` : ''}${s.tel && s.email ? ' &nbsp;·&nbsp; ' : ''}${s.email ? `${X.mail}${esc(s.email)}` : ''}</div>` : ''}
+  </div>
+  <div class="cadre">
+    <h3>${D.inv} : ${esc(f.num)}</h3>
+    <div class="cg">
+      <div>${I(X.date, dt(f.d))}${I(X.cl, c.name)}${I(X.ad, c.addr)}</div>
+      <div>${I(X.code, c.code)}${I(D.tel, c.tel)}</div>
+      <div>${I(X.reg, c.rc)}${I(X.mf, c.nif)}${I(X.art, c.art)}</div>
+    </div>
+  </div>
+  <div style="margin:10px 0 0;font-size:.8em">1/1</div>
+  <div class="ov-x"><table class="dv">
+    <colgroup><col style="width:13%"><col style="width:33%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
+    <thead><tr><th>${X.ref}</th><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th><th>${X.pu}</th><th>${D.tva}</th><th>${X.tht}</th></tr></thead>
+    <tbody>${f.l.map(l => `<tr><td>${esc(l.r || '')}</td><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+f.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
+    <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+  </table></div>
+  <div class="ft">
+    <div>
+      <div><span class="pill">${f.l.length}${X.n}</span><span class="pill">${X.par}</span></div>
+      <table class="tx"><tr><th>${X.tx}</th><th>${X.base}</th><th>${X.mt}</th></tr><tr><td>${N(+f.tva)}</td><td>${N(t.ht)}</td><td>${N(t.v)}</td></tr></table>
+    </div>
+    <div class="tot">
+      <div><span>${D.tht}</span><span>${M(t.ht)}</span></div>
+      <div><span>${D.tva}</span><span>${M(t.v)}</span></div>
+      ${t.t ? `<div><span>${D.tim}</span><span>${M(t.t)}</span></div>` : ''}
+      <div><span>${X.net}</span><span>${M(t.ttc)}</span></div>
+    </div>
+  </div>
+  ${A ? '' : `<div class="arr"><b>${X.arr}</b><div style="margin-top:4px">${esc(NL(t.ttc))} DA</div></div>`}
+  <div class="sign"></div>
+</div>
+<div class="np card"><h4 style="margin-top:0">Paiement</h4><div>${f.paid ? 'Payée' + (f.pdate ? ' le ' + dt(f.pdate) : '') : 'Pas encore payée'}</div><button class="btn" onclick="togP()">${f.paid ? 'Marquer comme pas encore payée' : 'Marquer comme payée'}</button></div>
+<div class="np card"><h4 style="margin-top:0">Documents signés et cachetés</h4><div class="th">${(f.scans || []).map((x, i) => x.startsWith('data:image') ? `<img src="${x}" onclick="zoom(${i})" alt="Scan ${i + 1}">` : `<a class="btn s" href="${x}" download="scan-${i + 1}.pdf">PDF ${i + 1}</a>`).join('') || '<span class="m">Aucun document joint.</span>'}</div>
+<label>Ajouter une photo ou un scan</label><input type="file" accept="image/*,application/pdf" multiple onchange="addS(this)">${(f.scans || []).length ? `<button class="btn d" onclick="clrS()">Retirer les documents</button>` : ''}</div>`;
+};
+
+const FV = () => S.factures.find(x => x.id == V.id);
+function setL(l) { const f = FV(); f.lang = l; touch(f); save(); R(); if (SESSION) syncAll(); }
+function togP() { const f = FV(); f.paid = !f.paid; f.pdate = f.paid ? today() : ''; touch(f); save(); R(); if (SESSION) syncAll(); }
+function dupF() {
+  const o = FV(), f = JSON.parse(JSON.stringify(o));
+  f.id = uid();
+  f.num = 'FA-' + today().slice(0, 4) + '-' + pad(S.set.nf++);
+  f.d = today(); f.b = null; f.scans = [];
+  S.set.u = Date.now();
+  S.factures.push(touch(f));
+  save();
+  nav('fv', f.id);
+  if (SESSION) syncAll();
+}
+function delF() {
+  if (!confirm('Supprimer cette facture ?')) return;
+  const id = V.id;
+  S.paiements.filter(p => p.f == id).forEach(p => S.del.push(p.id));
+  S.paiements = S.paiements.filter(p => p.f != id);
+  S.bons.forEach(b => { if (b.f == id) { b.f = null; touch(b); } });
+  S.factures = S.factures.filter(f => f.id != id);
+  S.del.push(id);
+  save();
+  nav('f');
+  if (SESSION) syncAll();
+}
+const rd = file => new Promise(r => {
+  const fr = new FileReader();
+  fr.onload = () => {
+    if (!file.type.startsWith('image/')) return r(fr.result);
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = im.width * k; c.height = im.height * k;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      r(c.toDataURL('image/jpeg', .8));
+    };
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+});
+async function addS(i) {
+  const f = FV();
+  for (const x of i.files) f.scans.push(await rd(x));
+  touch(f); save(); R();
+  if (SESSION) syncAll();
+}
+function clrS() { if (!confirm('Retirer tous les documents ?')) return; const f = FV(); f.scans = []; touch(f); save(); R(); if (SESSION) syncAll(); }
+function zoom(i) { $('#ov img').src = FV().scans[i]; $('#ov').style.display = 'flex'; }
+
+/* ================= RÉGLAGES ================= */
+const SF = [['name', "Nom de l'entreprise"], ['capital', 'Capital social'], ['act', 'Activité'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['ai', 'A.I n°'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['rib', 'N° de RIB'], ['email', 'Email'], ['addr', 'Adresse']];
+const SQL_HELP = `-- 1) Créer les tables
+create table if not exists public.clients (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text, code text, tel text, rc text, nif text, nis text, art text, addr text,
+  u bigint default 0, synced_at timestamptz default now()
+);
+create index on public.clients(user_id, u);
+
+create table if not exists public.bons (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  num text, c text, d text, l jsonb, tva numeric, t numeric, f text,
+  u bigint default 0, synced_at timestamptz default now()
+);
+create index on public.bons(user_id, u);
+
+create table if not exists public.factures (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  num text, b text, c text, d text, l jsonb, tva numeric, t numeric,
+  paid boolean, pdate text, lang text, scans jsonb,
+  u bigint default 0, synced_at timestamptz default now()
+);
+create index on public.factures(user_id, u);
+
+create table if not exists public.paiements (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  f text, mt numeric, d text,
+  u bigint default 0, synced_at timestamptz default now()
+);
+
+create table if not exists public.deletions (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.settings (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  name text, capital text, act text, tel text, rc text, ai text, nif text, nis text, art text, rib text, email text, addr text,
+  tva numeric default 19, nb integer default 1, nf integer default 1,
+  u bigint default 0, synced_at timestamptz default now()
+);
+
+-- 2) RLS
+alter table public.clients   enable row level security;
+alter table public.bons      enable row level security;
+alter table public.factures  enable row level security;
+alter table public.paiements enable row level security;
+alter table public.deletions enable row level security;
+alter table public.settings  enable row level security;
+
+create policy "own" on public.clients   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own" on public.bons      for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own" on public.factures  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own" on public.paiements for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own" on public.deletions for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own" on public.settings  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());`;
+
+P.s = () => `<h2>Réglages</h2>
+
+<div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4><div id="authBox"><p class="m">Chargement…</p></div></div>
+
+<div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des factures)</h4><div class="g">` +
+  SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}"></div>`).join('') +
+  `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}"></div></div><button class="btn" onclick="saveS()">Enregistrer</button></div>
+
+<div class="card"><h4 style="margin-top:0">Fichier de sauvegarde automatique (PC)</h4><p class="m">Sauvegarde secondaire sur votre disque. La synchronisation cloud est la principale.</p>
+${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><button class="btn s" onclick="fileSync(1)">Reconnecter</button>` : '<p class="m">Chrome/Edge requis.</p>'}</div>
+
+<div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
+<button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>
+
+<div class="card"><h4 style="margin-top:0">Configuration Supabase (une seule fois)</h4>
+<p class="m">Copiez ce script dans <b>Supabase → SQL Editor → New query</b>, puis cliquez sur <b>Run</b>. Ensuite renseignez <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code> au début du fichier HTML.</p>
+<details><summary class="m" style="cursor:pointer">Afficher le script SQL</summary>
+<pre style="font-size:.78em;background:var(--bg);padding:12px;border-radius:8px;overflow:auto;white-space:pre-wrap;max-height:400px">${esc(SQL_HELP)}</pre>
+</details></div>`;
+
+function saveS() {
+  SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
+  S.set.tva = +$('#s_tva').value || 0;
+  touch(S.set); save();
+  alert('Réglages enregistrés.');
+  if (SESSION) syncAll();
+}
+async function exp() {
+  const j = JSON.stringify(S), n = 'gestion-b2b-' + today() + '.json';
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
+    const f = new File([j], n, { type: 'text/plain' });
+    if (navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: n }); return; } catch (e) { if (e.name == 'AbortError') return; }
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([j], { type: 'application/json' }));
+  a.download = n;
+  a.click();
+}
+function merge(d) {
+  S.del = [...new Set([...S.del, ...(d.del || [])])];
+  ['clients','bons','factures','paiements'].forEach(k => {
+    const m = new Map(S[k].map(x => [x.id, x]));
+    (d[k] || []).forEach(x => { const o = m.get(x.id); if (!o || (x.u || 0) > (o.u || 0)) m.set(x.id, x); });
+    S[k] = [...m.values()].filter(x => !S.del.includes(x.id));
+  });
+  if (d.set) {
+    const nb = Math.max(S.set.nb, d.set.nb || 1), nf = Math.max(S.set.nf, d.set.nf || 1);
+    if ((d.set.u || 0) > (S.set.u || 0)) S.set = { ...S.set, ...d.set };
+    S.set.nb = nb; S.set.nf = nf;
+  }
+}
+function imp(inp) {
+  const f = inp.files[0]; if (!f) return;
+  f.text().then(t => {
+    try {
+      merge(JSON.parse(t));
+      save();
+      alert('Import terminé.');
+      nav('hist');
+      if (SESSION) syncAll();
+    } catch (e) { alert('Fichier invalide.'); }
+  });
+}
+
+/* ================================================================
+   AJOUT 3 : Authentification Supabase
+   ================================================================ */
+function cloudStatus(msg) {
+  const el = $('#cy');
+  if (el) el.textContent = msg ? '☁ ' + msg : '';
+}
+
+function initSupabase() {
+  if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    cloudStatus('Non configuré');
+    return;
+  }
+  try { SB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+  catch (e) { cloudStatus('Erreur init'); return; }
+
+  SB.auth.getSession().then(({ data }) => {
+    SESSION = data.session;
+    updateAuthUI();
+    cloudStatus(SESSION ? 'Prêt' : 'Déconnecté');
+    if (SESSION) syncAll();
+  });
+  SB.auth.onAuthStateChange((_e, s) => {
+    SESSION = s;
+    updateAuthUI();
+    if (s) syncAll(); else cloudStatus('Déconnecté');
+  });
+  window.addEventListener('online', () => { if (SESSION) syncAll(); });
+  window.addEventListener('offline', () => cloudStatus('Hors ligne'));
+  setInterval(() => { if (SESSION && navigator.onLine) syncAll(); }, 45000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && SESSION) syncAll(); });
+}
+
+function updateAuthUI() {
+  const box = $('#authBox');
+  if (!box) return;
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    box.innerHTML = '<p class="m">⚠ Synchronisation cloud non configurée. Remplissez <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code> au début du &lt;script&gt;.</p>';
+    return;
+  }
+  if (!SB) { box.innerHTML = '<p class="m">Initialisation…</p>'; return; }
+  if (SESSION) {
+    box.innerHTML = `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
+      <p class="m" style="font-size:.85em">Les modifications sont envoyées automatiquement au cloud.</p>
+      <button class="btn" onclick="syncAll()">Synchroniser maintenant</button>
+      <button class="btn s" onclick="logoutUser()">Se déconnecter</button>`;
+  } else {
+    box.innerHTML = `<p class="m">Connectez-vous pour synchroniser automatiquement entre vos appareils. <b>Première fois ?</b> Le compte sera créé automatiquement.</p>
+      <label>Email</label><input type="email" id="authEmail" autocomplete="username">
+      <label>Mot de passe</label><input type="password" id="authPwd" autocomplete="current-password">
+      <button class="btn" onclick="loginUser()">Se connecter / Créer le compte</button>`;
+  }
+}
+
+async function loginUser() {
+  const email = ($('#authEmail')?.value || '').trim();
+  const pwd = $('#authPwd')?.value || '';
+  if (!email || !pwd) return alert('Email et mot de passe requis.');
+  if (pwd.length < 6) return alert('Mot de passe : au moins 6 caractères.');
+  const { error } = await SB.auth.signInWithPassword({ email, password: pwd });
+  if (error) {
+    const { error: e2 } = await SB.auth.signUp({ email, password: pwd });
+    if (e2) return alert(e2.message);
+    alert('Compte créé. Recliquez sur « Se connecter » pour vous authentifier (si la confirmation email est activée dans Supabase, validez d\'abord le mail).');
+  }
+  updateAuthUI();
+}
+
+async function logoutUser() {
+  await SB.auth.signOut();
+  SESSION = null;
+  cloudStatus('Déconnecté');
+  updateAuthUI();
+}
+
+/* ================================================================
+   AJOUT 4 : Moteur de synchronisation (push + pull)
+   ================================================================ */
+const COLLS = ['clients', 'bons', 'factures', 'paiements'];
+let SYNCING = false;
+
+async function syncAll() {
+  if (SYNCING || !SB || !SESSION || !navigator.onLine) return;
+  SYNCING = true;
+  cloudStatus('Sync…');
+  try {
+    await pushAll();
+    await pullAll();
+    cloudStatus('✓ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
+    if (['hist','c','b','f','fv','s'].includes(V.p)) { try { R(); } catch (e) {} }
+  } catch (e) {
+    console.error(e);
+    cloudStatus('Erreur : ' + (e.message || e));
+  } finally {
+    SYNCING = false;
+  }
+}
+
+async function pushAll() {
+  const userId = SESSION.user.id;
+  // 1) Données principales, par lots de 100
+  for (const coll of COLLS) {
+    const pending = S[coll].filter(x => !x.syncedAt);
+    if (!pending.length) continue;
+    for (let i = 0; i < pending.length; i += 100) {
+      const chunk = pending.slice(i, i + 100);
+      const rows = chunk.map(({ syncedAt, ...rest }) => ({ ...rest, user_id: userId }));
+      const { error } = await SB.from(coll).upsert(rows, { onConflict: 'id' });
+      if (error) { console.warn('push ' + coll, error); break; }
+      chunk.forEach(x => x.syncedAt = Date.now());
+    }
+  }
+  // 2) Settings (une seule ligne)
+  if (!S.set.syncedAt) {
+    const { syncedAt, ...rest } = S.set;
+    const row = { ...rest, user_id: userId, u: S.set.u || Date.now() };
+    const { error } = await SB.from('settings').upsert(row, { onConflict: 'user_id' });
+    if (!error) S.set.syncedAt = Date.now();
+    else console.warn('push settings', error);
+  }
+  // 3) Suppressions
+  if (S.del.length) {
+    const dels = S.del.map(id => ({ id, user_id: userId }));
+    for (let i = 0; i < dels.length; i += 100) {
+      const { error } = await SB.from('deletions').upsert(dels.slice(i, i + 100), { onConflict: 'id' });
+      if (error) { console.warn('push deletions', error); break; }
+    }
+  }
+  await saveL();
+}
+
+async function pullAll() {
+  const userId = SESSION.user.id;
+  const meta = S.syncMeta = S.syncMeta || { lastPull: {} };
+  meta.lastPull = meta.lastPull || {};
+
+  for (const coll of COLLS) {
+    const since = meta.lastPull[coll] || 0;
+    let all = [], from = 0, pageSize = 1000, done = false;
+    while (!done) {
+      const { data, error } = await SB.from(coll).select('*').eq('user_id', userId).gt('u', since)
+        .order('u', { ascending: true }).range(from, from + pageSize - 1);
+      if (error) { console.warn('pull ' + coll, error); done = true; break; }
+      if (!data || !data.length) done = true;
+      else { all.push(...data); from += data.length; if (data.length < pageSize) done = true; }
+    }
+    const map = new Map(S[coll].map(x => [x.id, x]));
+    let maxU = since;
+    all.forEach(r => {
+      const clean = { ...r, u: Number(r.u) || 0, syncedAt: Date.now() };
+      delete clean.user_id; delete clean.synced_at;
+      if (clean.u > maxU) maxU = clean.u;
+      const l = map.get(clean.id);
+      if (!l) map.set(clean.id, clean);
+      else if (l.syncedAt === 0) { /* local en attente, on garde le local (le push le résoudra) */ }
+      else if (clean.u > (l.u || 0)) map.set(clean.id, clean);
+    });
+    S[coll] = [...map.values()].filter(x => !S.del.includes(x.id));
+    meta.lastPull[coll] = maxU;
+  }
+
+  // Settings
+  const { data: setRows, error: setErr } = await SB.from('settings').select('*').eq('user_id', userId).limit(1);
+  if (!setErr && setRows && setRows[0]) {
+    const r = { ...setRows[0] };
+    delete r.user_id; delete r.synced_at;
+    const rU = Number(r.u) || 0;
+    if (rU > (S.set.u || 0)) {
+      const { u, ...rest } = r;
+      S.set = { ...S.set, ...rest, u, syncedAt: Date.now() };
+    }
+  }
+
+  // Suppressions
+  const { data: dels } = await SB.from('deletions').select('id').eq('user_id', userId);
+  if (dels) {
+    dels.forEach(d => { if (!S.del.includes(d.id)) S.del.push(d.id); });
+    COLLS.forEach(coll => { S[coll] = S[coll].filter(x => !S.del.includes(x.id)); });
+  }
+
+  await saveL();
+}
+
+/* ================================================================
+   INITIALISATION
+   ================================================================ */
+(async function initApp() {
+  try { await migrateOldIdb(); } catch (e) {}
+  try {
+    const d = await load();
+    if (d) {
+      S = {
+        ...S, ...d,
+        set: { ...S.set, ...(d.set || {}) },
+        syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, paiements: 0, ...((d.syncMeta || {}).lastPull || {}) } }
+      };
+    }
+  } catch (e) { console.error(e); }
+  try { R(); } catch (e) { console.error(e); }
+  initSupabase();
+  try { const h = await kv('r', 'h'); if (h) { FH = h; fileSync(0); } } catch (e) {}
+  try { navigator.storage.persist(); } catch (e) {}
+})();
+</script></body></html>
