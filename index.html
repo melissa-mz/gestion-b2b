@@ -232,8 +232,9 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
 /* ================================================================
    AJOUT 2 : Configuration Supabase + Dexie (local, sans limite)
    ================================================================ */
-const SUPABASE_URL = '';      // <<< à remplir (ex: https://xxxx.supabase.co)
-const SUPABASE_ANON_KEY = ''; // <<< à remplir (clé "anon public")
+const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
+     // <<< à remplir (ex: https://xxxx.supabase.co)
+const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< à remplir (clé "anon public")
 
 const db = new Dexie('gestion_b2b');
 db.version(1).stores({ kv: 'k' });
