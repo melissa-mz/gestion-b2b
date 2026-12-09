@@ -842,20 +842,23 @@ P.fv = () => {
   const f = S.factures.find(x => x.id == V.id); if (!f) return P.f();
   const c = cl(f.c), s = S.set, t = T(f), A = f.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
   const M = n => fm(n).replace(' DA', D.cur), N = n => fm(n).replace(' DA', '');
-  const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقفت هذه الفاتورة عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
-    : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'FACTURE arrêtée à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
-  const I = (a, k) => k ? `<div>${a}${esc(k)}</div>` : '';
-  return `<div class="np"><h2>Facture ${esc(f.num)} ${badge(f)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="dupF()">Dupliquer</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delF()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
+  const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
+    : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'DEVIS arrêté à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
+  
+  // Le correctif est ici : on force l'affichage de gauche à droite (dir="ltr")
+  const I = (a, k) => k ? `<div>${a}<span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(k)}</span></div>` : '';
+  
+  return `<div class="np"><h2>Devis ${esc(f.num)} ${badge(f)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="dupF()">Dupliquer</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delF()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
 <div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
   <div class="ent" style="margin-top:20px;">
     <div class="nm">${esc(s.name || 'Mon entreprise')}</div>
-    ${s.capital ? `<div><b>${X.cap}</b>${esc(s.capital)}</div>` : ''}
+    ${s.capital ? `<div><b>${X.cap}</b><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.capital)}</span></div>` : ''}
     ${s.act ? `<div><b>${X.act}</b>${esc(s.act)}</div>` : ''}
     ${s.addr ? `<div>${esc(s.addr)}</div>` : ''}
-    <div>${s.rc ? `<b>${D.rc}</b>${esc(s.rc)}` : ''}${s.rc && s.ai ? ' &nbsp;·&nbsp; ' : ''}${s.ai ? `<b>${X.ai}</b>${esc(s.ai)}` : ''}</div>
-    <div>${s.nis ? `<b>${D.nis}</b>${esc(s.nis)}` : ''}${s.nis && s.nif ? ' &nbsp;·&nbsp; ' : ''}${s.nif ? `<b>${D.nif}</b>${esc(s.nif)}` : ''}${s.art ? ` &nbsp;·&nbsp; <b>${D.art}</b>${esc(s.art)}` : ''}</div>
-    ${s.rib ? `<div><b>${X.rib}</b>${esc(s.rib)}</div>` : ''}
-    ${s.tel || s.email ? `<div>${s.tel ? `${D.tel}${esc(s.tel)}` : ''}${s.tel && s.email ? ' &nbsp;·&nbsp; ' : ''}${s.email ? `${X.mail}${esc(s.email)}` : ''}</div>` : ''}
+    <div>${s.rc ? `<b>${D.rc}</b><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.rc)}</span>` : ''}${s.rc && s.ai ? ' &nbsp;·&nbsp; ' : ''}${s.ai ? `<b>${X.ai}</b><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.ai)}</span>` : ''}</div>
+    <div>${s.nis ? `<b>${D.nis}</b><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.nis)}</span>` : ''}${s.nis && s.nif ? ' &nbsp;·&nbsp; ' : ''}${s.nif ? `<b>${D.nif}</b><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.nif)}</span>` : ''}${s.art ? ` &nbsp;·&nbsp; <b>${D.art}</b><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.art)}</span>` : ''}</div>
+    ${s.rib ? `<div><b>${X.rib}</b><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.rib)}</span></div>` : ''}
+    ${s.tel || s.email ? `<div>${s.tel ? `${D.tel}<span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.tel)}</span>` : ''}${s.tel && s.email ? ' &nbsp;·&nbsp; ' : ''}${s.email ? `${X.mail}<span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${esc(s.email)}</span>` : ''}</div>` : ''}
   </div>
   <div class="cadre">
     <h3>${D.inv} : ${esc(f.num)}</h3>
@@ -878,16 +881,16 @@ P.fv = () => {
       <table class="tx"><tr><th>${X.tx}</th><th>${X.base}</th><th>${X.mt}</th></tr><tr><td>${N(+f.tva)}</td><td>${N(t.ht)}</td><td>${N(t.v)}</td></tr></table>
     </div>
     <div class="tot">
-      <div><span>${D.tht}</span><span>${M(t.ht)}</span></div>
-      <div><span>${D.tva}</span><span>${M(t.v)}</span></div>
-      ${t.t ? `<div><span>${D.tim}</span><span>${M(t.t)}</span></div>` : ''}
-      <div><span>${X.net}</span><span>${M(t.ttc)}</span></div>
+      <div><span>${D.tht}</span><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${M(t.ht)}</span></div>
+      <div><span>${D.tva}</span><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${M(t.v)}</span></div>
+      ${t.t ? `<div><span>${D.tim}</span><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${M(t.t)}</span></div>` : ''}
+      <div><span>${X.net}</span><span dir="ltr" style="display:inline-block; unicode-bidi: embed;">${M(t.ttc)}</span></div>
     </div>
   </div>
   ${A ? '' : `<div class="arr"><b>${X.arr}</b><div style="margin-top:4px">${esc(NL(t.ttc))} DA</div></div>`}
   <div class="sign"></div>
 </div>
-<div class="np card"><h4 style="margin-top:0">Paiement</h4><div>${f.paid ? 'Payée' + (f.pdate ? ' le ' + dt(f.pdate) : '') : 'Pas encore payée'}</div><button class="btn" onclick="togP()">${f.paid ? 'Marquer comme pas encore payée' : 'Marquer comme payée'}</button></div>
+<div class="np card"><h4 style="margin-top:0">Statut du Devis</h4><div>${f.paid ? 'Validé' + (f.pdate ? ' le ' + dt(f.pdate) : '') : 'En attente de validation'}</div><button class="btn" onclick="togP()">${f.paid ? 'Marquer comme en attente' : 'Marquer comme validé'}</button></div>
 <div class="np card"><h4 style="margin-top:0">Documents signés et cachetés</h4><div class="th">${(f.scans || []).map((x, i) => x.startsWith('data:image') ? `<img src="${x}" onclick="zoom(${i})" alt="Scan ${i + 1}">` : `<a class="btn s" href="${x}" download="scan-${i + 1}.pdf">PDF ${i + 1}</a>`).join('') || '<span class="m">Aucun document joint.</span>'}</div>
 <label>Ajouter une photo ou un scan</label><input type="file" accept="image/*,application/pdf" multiple onchange="addS(this)">${(f.scans || []).length ? `<button class="btn d" onclick="clrS()">Retirer les documents</button>` : ''}</div>`;
 };
