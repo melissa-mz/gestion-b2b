@@ -265,9 +265,14 @@ const db = new Dexie('gestion_b2b');
 db.version(1).stores({ kv: 'k' });
 
 let SB = null, SESSION = null;
+
 setTimeout(() => {
   const ml = document.getElementById('main-logo'); if (ml) ml.src = LOGO_SMALL;
-  const ll = document.getElementById('login-logo'); if (ll) ll.src = LOGO_SMALL;
+  const ll = document.getElementById('login-logo'); 
+  if (ll) {
+    ll.src = 'logob2b.jpg';
+    ll.onerror = () => { ll.onerror = null; ll.src = LOGO_SMALL; };
+  }
 }, 100);
 
 /* ================================================================
