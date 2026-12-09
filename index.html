@@ -674,7 +674,6 @@ P.hist = () => `<h2>Historique</h2>
 <tbody id="hb"></tbody></table></div>`;
 
 /* ================= CLIENTS ================= */
-/* ICI : On ne garde que le nom de l'entreprise */
 const CF = [['name', "Nom de l'entreprise"]];
 let CQ = '';
 function cu() {
@@ -835,8 +834,8 @@ P.fv = () => {
   const I = (a, k) => k ? `<div>${a}${esc(k)}</div>` : '';
   return `<div class="np"><h2>Facture ${esc(f.num)} ${badge(f)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="dupF()">Dupliquer</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delF()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
 <div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
-  <div class="sheet-logo-wrap"><img src="${getLogo()}" onerror="logoFallback(this)" class="sheet-logo" alt="Logo"></div>
-  <div class="ent">
+  
+  <div class="ent" style="margin-top:10px;">
     <div class="nm">${esc(s.name || 'Mon entreprise')}</div>
     ${s.capital ? `<div><b>${X.cap}</b>${esc(s.capital)}</div>` : ''}
     ${s.act ? `<div><b>${X.act}</b>${esc(s.act)}</div>` : ''}
@@ -937,6 +936,7 @@ function zoom(i) {
 /* ================= RÉGLAGES ================= */
 const SF = [['name', "Nom de l'entreprise"], ['capital', 'Capital social'], ['act', 'Activité'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['ai', 'A.I n°'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['rib', 'N° de RIB'], ['email', 'Email'], ['addr', 'Adresse']];
 
+// Modification : ajout de oninput="updateSetting(...)" pour la sauvegarde temps réel
 P.s = () => `<h2>Réglages</h2>
 
 <div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4>
@@ -945,8 +945,10 @@ ${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
 </div>
 
 <div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des factures)</h4><div class="g">` +
-  SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}"></div>`).join('') +
-  `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}"></div></div><button class="btn" onclick="saveS()">Enregistrer</button></div>
+  SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}" oninput="updateSetting('${k}', this.value)"></div>`).join('') +
+  `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}" oninput="updateSetting('tva', this.value)"></div></div>
+<p class="m" style="margin-top:12px; font-size:0.85em;">💡 Tout est sauvegardé automatiquement pendant que vous tapez.</p>
+</div>
 
 <div class="card"><h4 style="margin-top:0">Fichier de sauvegarde automatique (PC)</h4><p class="m">Sauvegarde secondaire sur votre disque. La synchronisation cloud est la principale.</p>
 ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><button class="btn s" onclick="fileSync(1)">Reconnecter</button>` : '<p class="m">Chrome/Edge requis.</p>'}</div>
@@ -954,12 +956,12 @@ ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><but
 <div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
 <button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>`;
 
-function saveS() {
-  SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
-  S.set.tva = +$('#s_tva').value || 0;
-  touch(S.set); save();
-  alert('Réglages enregistrés.');
+function updateSetting(key, val) {
+  S.set[key] = val;
+  touch(S.set);
+  save(); // Déclenche la synchronisation automatique 500ms plus tard
 }
+
 async function exp() {
   const j = JSON.stringify(S), n = 'gestion-b2b-' + today() + '.json';
   if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
