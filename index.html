@@ -12,9 +12,7 @@ const LOGO_ORIG='';
 })();
 </script>
 
-<!-- ========================================================== -->
-<!-- AJOUT 1 : Bibliothèques Dexie.js + Supabase JS             -->
-<!-- ========================================================== -->
+<!-- Bibliothèques Dexie.js + Supabase JS -->
 <script src="https://unpkg.com/dexie@4.0.8/dist/dexie.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
 
@@ -195,7 +193,7 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 
 @page{size:A4;margin:12mm}
 @media print{
-  header,.np,#warn,#err{display:none!important}
+  header,.np,#warn,#err,#login-screen{display:none!important}
   body{background:#fff}
   main{padding:0;max-width:none}
   .sheet{border:0;margin:0;padding:0;box-shadow:none;border-radius:0}
@@ -204,6 +202,7 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 }
 </style>
 </head><body>
+
 <div id="err"></div>
 <script>
 addEventListener('error',e=>{const d=document.getElementById('err');d.style.display='block';d.textContent+=(e.message||e.reason||'Erreur')+' @ ligne '+(e.lineno||'?')+'\n'});
@@ -211,7 +210,39 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
 </script>
 <div id="warn">Le stockage du navigateur n’est pas disponible : les données ne seront pas conservées.</div>
 
-<header>
+<!-- ===== ÉCRAN DE CONNEXION ===== -->
+<div id="login-screen" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div class="card" style="width:100%;max-width:400px;padding:32px;box-shadow:var(--sh-lg);text-align:center;border-radius:16px;">
+    <img src="" id="login-logo" alt="Logo" style="height:80px;margin:0 auto 15px;border-radius:12px;display:block;object-fit:contain;">
+    <h2 style="margin:0 0 5px;font-size:1.5rem;color:var(--p);">Gestion B2B</h2>
+    <p class="m" id="login-subtitle" style="margin-bottom:24px;">Connectez-vous à votre espace</p>
+    
+    <div style="text-align:left;">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="votre@email.com" style="margin-bottom:12px;">
+      
+      <label>Mot de passe</label>
+      <input type="password" id="login-pwd" placeholder="••••••••">
+      
+      <div id="signup-fields" style="display:none; margin-top:12px;">
+        <label>Nom de l'entreprise</label>
+        <input type="text" id="signup-company" placeholder="Ex: Oraklick" style="margin-bottom:12px;">
+        
+        <label>Logo de l'entreprise (Optionnel)</label>
+        <input type="file" id="signup-logo" accept="image/*" style="padding:8px; background:var(--bg);">
+      </div>
+    </div>
+
+    <button class="btn" style="width:100%;margin-top:24px;padding:12px;font-size:1.05em;" id="login-btn" onclick="handleLogin()">Se connecter</button>
+    
+    <p class="m" style="margin-top:24px;font-size:.9em;">
+      <span id="toggle-msg">Pas encore de compte ?</span> 
+      <a href="#" id="toggle-link" style="color:var(--p);font-weight:700;text-decoration:none;" onclick="toggleMode(event)">Créer un compte</a>
+    </p>
+  </div>
+</div>
+
+<header style="display:none;">
   <img id="main-logo" alt="Logo" class="logo">
   <nav>
     <button data-p="hist" onclick="nav('hist')">Historique</button>
@@ -225,23 +256,56 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
     <span id="cy"></span>
   </span>
 </header>
-<main id="app"><div class="card" style="text-align:center;padding:40px 16px"><p class="m">Chargement…</p></div></main>
+<main id="app" style="display:none;"><div class="card" style="text-align:center;padding:40px 16px"><p class="m">Chargement…</p></div></main>
 <div id="ov" onclick="this.style.display='none'"><img alt=""></div>
 
 <script>
 /* ================================================================
-   AJOUT 2 : Configuration Supabase + Dexie (local, sans limite)
+   CONFIGURATION
    ================================================================ */
 const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
-     // <<< à remplir (ex: https://xxxx.supabase.co)
-const SUPABASE_ANON_KEY = ''; // <<< à remplir (clé "anon public")
+const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< COLLE TA CLÉ sb_publishable_... ICI
 
 const db = new Dexie('gestion_b2b');
 db.version(1).stores({ kv: 'k' });
 
 let SB = null, SESSION = null;
+document.getElementById('main-logo').src = LOGO_SMALL;
+document.getElementById('login-logo').src = LOGO_SMALL;
 
-/* Migration depuis l'ancienne base "b2b" (version précédente) */
+/* ================================================================
+   ÉTAT GLOBAL
+   ================================================================ */
+let S = {
+  clients: [], bons: [], factures: [], paiements: [], del: [],
+  set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 },
+  syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, paiements: 0 } }
+};
+let V = { p: 'hist' };
+
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm = n => (+n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DA';
+const today = () => new Date().toISOString().slice(0, 10);
+const dt = d => d ? d.split('-').reverse().join('/') : '';
+const cl = id => S.clients.find(c => c.id == id) || { name: '(supprimé)' };
+const T = x => {
+  const ht = x.l.reduce((a, l) => a + (+l.q || 0) * (+l.p || 0), 0);
+  const v = ht * (+x.tva || 0) / 100;
+  const t = +x.t || 0;
+  return { ht, v, t, ttc: ht + v + t };
+};
+const st = f => f.paid ? ['Payée','ok'] : ['Pas encore payée','ko'];
+const badge = f => { const s = st(f); return `<span class="tag ${s[1]}">${s[0]}</span>`; };
+const touch = x => { x.u = Date.now(); x.syncedAt = 0; return x; };
+const pad = (n, l = 4) => String(n).padStart(l, '0');
+const getLogo = () => S.set.logo || LOGO_ORIG || 'logob2b.jpg';
+const logoFallback = img => { img.onerror = null; img.src = LOGO_SMALL; };
+
+/* ================================================================
+   STOCKAGE LOCAL (Dexie)
+   ================================================================ */
 async function migrateOldIdb() {
   try {
     const old = await new Promise((res, rej) => {
@@ -266,42 +330,6 @@ async function migrateOldIdb() {
   } catch (e) {}
 }
 
-/* ================================================================
-   ÉTAT GLOBAL
-   ================================================================ */
-document.getElementById('main-logo').src = LOGO_SMALL;
-
-let S = {
-  clients: [], bons: [], factures: [], paiements: [], del: [],
-  set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 },
-  syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, paiements: 0 } }
-};
-let V = { p: 'hist' };
-
-const $ = s => document.querySelector(s);
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fm = n => (+n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DA';
-const today = () => new Date().toISOString().slice(0, 10);
-const dt = d => d ? d.split('-').reverse().join('/') : '';
-const cl = id => S.clients.find(c => c.id == id) || { name: '(supprimé)' };
-const T = x => {
-  const ht = x.l.reduce((a, l) => a + (+l.q || 0) * (+l.p || 0), 0);
-  const v = ht * (+x.tva || 0) / 100;
-  const t = +x.t || 0;
-  return { ht, v, t, ttc: ht + v + t };
-};
-const st = f => f.paid ? ['Payée','ok'] : ['Pas encore payée','ko'];
-const badge = f => { const s = st(f); return `<span class="tag ${s[1]}">${s[0]}</span>`; };
-/* touch() marque aussi la donnée comme non synchronisée */
-const touch = x => { x.u = Date.now(); x.syncedAt = 0; return x; };
-const pad = (n, l = 4) => String(n).padStart(l, '0');
-const getLogo = () => LOGO_ORIG || 'logob2b.jpg';
-const logoFallback = img => { img.onerror = null; img.src = LOGO_SMALL; };
-
-/* ================================================================
-   STOCKAGE LOCAL (Dexie)
-   ================================================================ */
 async function load() {
   try { const r = await db.kv.get('s'); if (r) return r.v; } catch (e) {}
   try { const t = localStorage.getItem('b2b'); if (t) return JSON.parse(t); } catch (e) {}
@@ -348,6 +376,231 @@ async function pickF() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fileSync(0); });
 
+/* ================================================================
+   AUTHENTIFICATION & UI
+   ================================================================ */
+let isSignupMode = false;
+
+function toggleMode(e) {
+  e.preventDefault();
+  isSignupMode = !isSignupMode;
+  document.getElementById('signup-fields').style.display = isSignupMode ? 'block' : 'none';
+  document.getElementById('login-btn').textContent = isSignupMode ? "Créer mon compte" : "Se connecter";
+  document.getElementById('toggle-msg').textContent = isSignupMode ? "Déjà un compte ?" : "Pas encore de compte ?";
+  document.getElementById('toggle-link').textContent = isSignupMode ? "Se connecter" : "Créer un compte";
+  document.getElementById('login-subtitle').textContent = isSignupMode ? "Créez votre espace entreprise" : "Connectez-vous à votre espace";
+}
+
+async function handleLogin() {
+  if (!SB) return alert("Erreur de configuration Supabase.");
+  const email = document.getElementById('login-email').value.trim();
+  const pwd = document.getElementById('login-pwd').value;
+  if (!email || !pwd) return alert("Remplissez l'email et le mot de passe.");
+
+  const btn = document.getElementById('login-btn');
+  const originalText = btn.textContent;
+  btn.textContent = "Chargement...";
+  btn.disabled = true;
+
+  try {
+    if (isSignupMode) {
+      const companyName = document.getElementById('signup-company').value.trim();
+      const logoFile = document.getElementById('signup-logo').files[0];
+      if (!companyName) throw new Error("Veuillez entrer le nom de votre entreprise.");
+
+      let logoBase64 = LOGO_SMALL;
+      if (logoFile) logoBase64 = await rd(logoFile);
+
+      const { data, error } = await SB.auth.signUp({
+        email, password: pwd,
+        options: { data: { company_name: companyName, logo: logoBase64 } }
+      });
+      if (error) throw error;
+      
+      await SB.auth.signInWithPassword({ email, password: pwd });
+      alert("Compte créé avec succès ! Bienvenue " + companyName);
+    } else {
+      const { error } = await SB.auth.signInWithPassword({ email, password: pwd });
+      if (error) throw error;
+    }
+  } catch (err) {
+    alert("Erreur : " + err.message);
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+}
+
+function checkLoginState(session) {
+  const loginScreen = document.getElementById('login-screen');
+  const header = document.querySelector('header');
+  const main = document.querySelector('main');
+
+  if (session) {
+    loginScreen.style.display = 'none';
+    header.style.display = 'grid';
+    main.style.display = 'block';
+
+    const meta = session.user.user_metadata || {};
+    if (meta.company_name && !S.set.name) {
+      S.set.name = meta.company_name;
+      if (meta.logo) S.set.logo = meta.logo;
+      touch(S.set);
+      save();
+    }
+  } else {
+    loginScreen.style.display = 'flex';
+    header.style.display = 'none';
+    main.style.display = 'none';
+    const btn = document.getElementById('login-btn');
+    if(btn) { btn.textContent = "Se connecter"; btn.disabled = false; }
+  }
+}
+
+function initSupabase() {
+  if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    checkLoginState(null);
+    return;
+  }
+  try { SB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+  catch (e) { return; }
+
+  SB.auth.getSession().then(({ data }) => {
+    SESSION = data.session;
+    checkLoginState(SESSION); 
+    if (SESSION) syncAll();
+  });
+  
+  SB.auth.onAuthStateChange((_e, s) => {
+    SESSION = s;
+    checkLoginState(SESSION); 
+    if (s) syncAll(); 
+    else cloudStatus('Déconnecté');
+  });
+  
+  window.addEventListener('online', () => { if (SESSION) syncAll(); });
+  window.addEventListener('offline', () => cloudStatus('Hors ligne'));
+  setInterval(() => { if (SESSION && navigator.onLine) syncAll(); }, 45000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && SESSION) syncAll(); });
+}
+
+async function logoutUser() {
+  if (!confirm("Voulez-vous vraiment vous déconnecter ?")) return;
+  await SB.auth.signOut();
+  SESSION = null;
+  S = { clients: [], bons: [], factures: [], paiements: [], del: [], set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 }, syncMeta: { lastPull: {} } };
+  await saveL();
+  checkLoginState(null);
+}
+
+/* ================================================================
+   MOTEUR DE SYNCHRONISATION
+   ================================================================ */
+function cloudStatus(msg) {
+  const el = $('#cy');
+  if (el) el.textContent = msg ? '☁ ' + msg : '';
+}
+const COLLS = ['clients', 'bons', 'factures', 'paiements'];
+let SYNCING = false;
+
+async function syncAll() {
+  if (SYNCING || !SB || !SESSION || !navigator.onLine) return;
+  SYNCING = true;
+  cloudStatus('Sync…');
+  try {
+    await pushAll();
+    await pullAll();
+    cloudStatus('✓ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
+    if (['hist','c','b','f','fv','s'].includes(V.p)) { try { R(); } catch (e) {} }
+  } catch (e) {
+    console.error(e);
+    cloudStatus('Erreur : ' + (e.message || e));
+  } finally {
+    SYNCING = false;
+  }
+}
+
+async function pushAll() {
+  const userId = SESSION.user.id;
+  for (const coll of COLLS) {
+    const pending = S[coll].filter(x => !x.syncedAt);
+    if (!pending.length) continue;
+    for (let i = 0; i < pending.length; i += 100) {
+      const chunk = pending.slice(i, i + 100);
+      const rows = chunk.map(({ syncedAt, ...rest }) => ({ ...rest, user_id: userId }));
+      const { error } = await SB.from(coll).upsert(rows, { onConflict: 'id' });
+      if (error) { console.warn('push ' + coll, error); break; }
+      chunk.forEach(x => x.syncedAt = Date.now());
+    }
+  }
+  if (!S.set.syncedAt) {
+    const { syncedAt, ...rest } = S.set;
+    const row = { ...rest, user_id: userId, u: S.set.u || Date.now() };
+    const { error } = await SB.from('settings').upsert(row, { onConflict: 'user_id' });
+    if (!error) S.set.syncedAt = Date.now();
+    else console.warn('push settings', error);
+  }
+  if (S.del.length) {
+    const dels = S.del.map(id => ({ id, user_id: userId }));
+    for (let i = 0; i < dels.length; i += 100) {
+      const { error } = await SB.from('deletions').upsert(dels.slice(i, i + 100), { onConflict: 'id' });
+      if (error) { console.warn('push deletions', error); break; }
+    }
+  }
+  await saveL();
+}
+
+async function pullAll() {
+  const userId = SESSION.user.id;
+  const meta = S.syncMeta = S.syncMeta || { lastPull: {} };
+  meta.lastPull = meta.lastPull || {};
+
+  for (const coll of COLLS) {
+    const since = meta.lastPull[coll] || 0;
+    let all = [], from = 0, pageSize = 1000, done = false;
+    while (!done) {
+      const { data, error } = await SB.from(coll).select('*').eq('user_id', userId).gt('u', since)
+        .order('u', { ascending: true }).range(from, from + pageSize - 1);
+      if (error) { console.warn('pull ' + coll, error); done = true; break; }
+      if (!data || !data.length) done = true;
+      else { all.push(...data); from += data.length; if (data.length < pageSize) done = true; }
+    }
+    const map = new Map(S[coll].map(x => [x.id, x]));
+    let maxU = since;
+    all.forEach(r => {
+      const clean = { ...r, u: Number(r.u) || 0, syncedAt: Date.now() };
+      delete clean.user_id; delete clean.synced_at;
+      if (clean.u > maxU) maxU = clean.u;
+      const l = map.get(clean.id);
+      if (!l) map.set(clean.id, clean);
+      else if (l.syncedAt === 0) { /* local en attente, on garde le local */ }
+      else if (clean.u > (l.u || 0)) map.set(clean.id, clean);
+    });
+    S[coll] = [...map.values()].filter(x => !S.del.includes(x.id));
+    meta.lastPull[coll] = maxU;
+  }
+
+  const { data: setRows, error: setErr } = await SB.from('settings').select('*').eq('user_id', userId).limit(1);
+  if (!setErr && setRows && setRows[0]) {
+    const r = { ...setRows[0] };
+    delete r.user_id; delete r.synced_at;
+    const rU = Number(r.u) || 0;
+    if (rU > (S.set.u || 0)) {
+      const { u, ...rest } = r;
+      S.set = { ...S.set, ...rest, u, syncedAt: Date.now() };
+    }
+  }
+
+  const { data: dels } = await SB.from('deletions').select('id').eq('user_id', userId);
+  if (dels) {
+    dels.forEach(d => { if (!S.del.includes(d.id)) S.del.push(d.id); });
+    COLLS.forEach(coll => { S[coll] = S[coll].filter(x => !S.del.includes(x.id)); });
+  }
+  await saveL();
+}
+
+/* ================================================================
+   NAVIGATION & VUES (UI)
+   ================================================================ */
 const TAB = { hist:'hist', c:'c', cf:'c', b:'b', bf:'b', f:'f', fv:'f', s:'s' };
 function nav(p, id) { V = { p, id }; R(); scrollTo(0, 0); }
 function R() {
@@ -356,7 +609,6 @@ function R() {
   if (V.p == 'bf') tt();
   if (V.p == 'hist') hu();
   if (V.p == 'c') cu();
-  if (V.p == 's') updateAuthUI();
 }
 const P = {};
 
@@ -369,11 +621,10 @@ const hrows = () => {
   S.factures.forEach(f => { if (!S.bons.some(b => b.f == f.id)) o.push({ d: f.d, c: f.c, b: null, f }); });
   return o.sort((x, y) => y.d.localeCompare(x.d));
 };
-  function hu() {
+function hu() {
   const hs = document.getElementById('hs');
   const hb = document.getElementById('hb');
-  if (!hs || !hb) return; // <-- LA SÉCURITÉ EST ICI
-
+  if (!hs || !hb) return;
   const q = H.q.toLowerCase().trim();
   const rows = hrows().filter(r => {
     const s = r.f ? (r.f.paid ? 'paid' : 'unpaid') : 'tofact';
@@ -400,7 +651,6 @@ const hrows = () => {
     <td class="center">${r.f ? badge(r.f) + (r.f.paid && r.f.pdate ? `<div class="m" style="font-size:.78em">le ${dt(r.f.pdate)}</div>` : '') : '<span class="tag wa">À facturer</span>'}</td>
   </tr>`).join('') || `<tr><td colspan="6" class="center m" style="padding:30px">Aucun résultat.</td></tr>`;
 }
-  
 P.hist = () => `<h2>Historique</h2>
 <div class="stats" id="hs"></div>
 <div class="toolbar">
@@ -417,8 +667,7 @@ const CF = [['name', "Nom de l'entreprise"], ['code', 'Code client'], ['tel', 'T
 let CQ = '';
 function cu() {
   const cb = document.querySelector('#cb');
-  if (!cb) return; // Sécurité : si le tableau n'existe pas, on ne fait rien
-  
+  if (!cb) return;
   const q = CQ.toLowerCase().trim();
   const list = S.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(c => !q || CF.map(([k]) => c[k] || '').join(' ').toLowerCase().includes(q));
   cb.innerHTML = list.map(c => {
@@ -687,70 +936,15 @@ function zoom(i) { $('#ov img').src = FV().scans[i]; $('#ov').style.display = 'f
 
 /* ================= RÉGLAGES ================= */
 const SF = [['name', "Nom de l'entreprise"], ['capital', 'Capital social'], ['act', 'Activité'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['ai', 'A.I n°'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['rib', 'N° de RIB'], ['email', 'Email'], ['addr', 'Adresse']];
-const SQL_HELP = `-- 1) Créer les tables
-create table if not exists public.clients (
-  id text primary key,
-  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  name text, code text, tel text, rc text, nif text, nis text, art text, addr text,
-  u bigint default 0, synced_at timestamptz default now()
-);
-create index on public.clients(user_id, u);
-
-create table if not exists public.bons (
-  id text primary key,
-  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  num text, c text, d text, l jsonb, tva numeric, t numeric, f text,
-  u bigint default 0, synced_at timestamptz default now()
-);
-create index on public.bons(user_id, u);
-
-create table if not exists public.factures (
-  id text primary key,
-  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  num text, b text, c text, d text, l jsonb, tva numeric, t numeric,
-  paid boolean, pdate text, lang text, scans jsonb,
-  u bigint default 0, synced_at timestamptz default now()
-);
-create index on public.factures(user_id, u);
-
-create table if not exists public.paiements (
-  id text primary key,
-  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  f text, mt numeric, d text,
-  u bigint default 0, synced_at timestamptz default now()
-);
-
-create table if not exists public.deletions (
-  id text primary key,
-  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  created_at timestamptz default now()
-);
-
-create table if not exists public.settings (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  name text, capital text, act text, tel text, rc text, ai text, nif text, nis text, art text, rib text, email text, addr text,
-  tva numeric default 19, nb integer default 1, nf integer default 1,
-  u bigint default 0, synced_at timestamptz default now()
-);
-
--- 2) RLS
-alter table public.clients   enable row level security;
-alter table public.bons      enable row level security;
-alter table public.factures  enable row level security;
-alter table public.paiements enable row level security;
-alter table public.deletions enable row level security;
-alter table public.settings  enable row level security;
-
-create policy "own" on public.clients   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "own" on public.bons      for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "own" on public.factures  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "own" on public.paiements for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "own" on public.deletions for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "own" on public.settings  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());`;
 
 P.s = () => `<h2>Réglages</h2>
 
-<div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4><div id="authBox"><p class="m">Chargement…</p></div></div>
+<div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4>
+${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
+<p class="m" style="font-size:.85em">Les modifications sont envoyées automatiquement au cloud.</p>
+<button class="btn" onclick="syncAll()">Synchroniser maintenant</button>
+<button class="btn s" onclick="logoutUser()">Se déconnecter</button>` : `<p class="m">Non connecté.</p>`}
+</div>
 
 <div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des factures)</h4><div class="g">` +
   SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}"></div>`).join('') +
@@ -760,13 +954,7 @@ P.s = () => `<h2>Réglages</h2>
 ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><button class="btn s" onclick="fileSync(1)">Reconnecter</button>` : '<p class="m">Chrome/Edge requis.</p>'}</div>
 
 <div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
-<button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>
-
-<div class="card"><h4 style="margin-top:0">Configuration Supabase (une seule fois)</h4>
-<p class="m">Copiez ce script dans <b>Supabase → SQL Editor → New query</b>, puis cliquez sur <b>Run</b>. Ensuite renseignez <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code> au début du fichier HTML.</p>
-<details><summary class="m" style="cursor:pointer">Afficher le script SQL</summary>
-<pre style="font-size:.78em;background:var(--bg);padding:12px;border-radius:8px;overflow:auto;white-space:pre-wrap;max-height:400px">${esc(SQL_HELP)}</pre>
-</details></div>`;
+<button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>`;
 
 function saveS() {
   SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
@@ -815,189 +1003,6 @@ function imp(inp) {
 }
 
 /* ================================================================
-   AJOUT 3 : Authentification Supabase
-   ================================================================ */
-function cloudStatus(msg) {
-  const el = $('#cy');
-  if (el) el.textContent = msg ? '☁ ' + msg : '';
-}
-
-function initSupabase() {
-  if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    cloudStatus('Non configuré');
-    return;
-  }
-  try { SB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
-  catch (e) { cloudStatus('Erreur init'); return; }
-
-  SB.auth.getSession().then(({ data }) => {
-    SESSION = data.session;
-    updateAuthUI();
-    cloudStatus(SESSION ? 'Prêt' : 'Déconnecté');
-    if (SESSION) syncAll();
-  });
-  SB.auth.onAuthStateChange((_e, s) => {
-    SESSION = s;
-    updateAuthUI();
-    if (s) syncAll(); else cloudStatus('Déconnecté');
-  });
-  window.addEventListener('online', () => { if (SESSION) syncAll(); });
-  window.addEventListener('offline', () => cloudStatus('Hors ligne'));
-  setInterval(() => { if (SESSION && navigator.onLine) syncAll(); }, 45000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && SESSION) syncAll(); });
-}
-
-function updateAuthUI() {
-  const box = $('#authBox');
-  if (!box) return;
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    box.innerHTML = '<p class="m">⚠ Synchronisation cloud non configurée. Remplissez <code>SUPABASE_URL</code> et <code>SUPABASE_ANON_KEY</code> au début du &lt;script&gt;.</p>';
-    return;
-  }
-  if (!SB) { box.innerHTML = '<p class="m">Initialisation…</p>'; return; }
-  if (SESSION) {
-    box.innerHTML = `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
-      <p class="m" style="font-size:.85em">Les modifications sont envoyées automatiquement au cloud.</p>
-      <button class="btn" onclick="syncAll()">Synchroniser maintenant</button>
-      <button class="btn s" onclick="logoutUser()">Se déconnecter</button>`;
-  } else {
-    box.innerHTML = `<p class="m">Connectez-vous pour synchroniser automatiquement entre vos appareils. <b>Première fois ?</b> Le compte sera créé automatiquement.</p>
-      <label>Email</label><input type="email" id="authEmail" autocomplete="username">
-      <label>Mot de passe</label><input type="password" id="authPwd" autocomplete="current-password">
-      <button class="btn" onclick="loginUser()">Se connecter / Créer le compte</button>`;
-  }
-}
-
-async function loginUser() {
-  const email = ($('#authEmail')?.value || '').trim();
-  const pwd = $('#authPwd')?.value || '';
-  if (!email || !pwd) return alert('Email et mot de passe requis.');
-  if (pwd.length < 6) return alert('Mot de passe : au moins 6 caractères.');
-  const { error } = await SB.auth.signInWithPassword({ email, password: pwd });
-  if (error) {
-    const { error: e2 } = await SB.auth.signUp({ email, password: pwd });
-    if (e2) return alert(e2.message);
-    alert('Compte créé. Recliquez sur « Se connecter » pour vous authentifier (si la confirmation email est activée dans Supabase, validez d\'abord le mail).');
-  }
-  updateAuthUI();
-}
-
-async function logoutUser() {
-  await SB.auth.signOut();
-  SESSION = null;
-  cloudStatus('Déconnecté');
-  updateAuthUI();
-}
-
-/* ================================================================
-   AJOUT 4 : Moteur de synchronisation (push + pull)
-   ================================================================ */
-const COLLS = ['clients', 'bons', 'factures', 'paiements'];
-let SYNCING = false;
-
-async function syncAll() {
-  if (SYNCING || !SB || !SESSION || !navigator.onLine) return;
-  SYNCING = true;
-  cloudStatus('Sync…');
-  try {
-    await pushAll();
-    await pullAll();
-    cloudStatus('✓ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
-    if (['hist','c','b','f','fv','s'].includes(V.p)) { try { R(); } catch (e) {} }
-  } catch (e) {
-    console.error(e);
-    cloudStatus('Erreur : ' + (e.message || e));
-  } finally {
-    SYNCING = false;
-  }
-}
-
-async function pushAll() {
-  const userId = SESSION.user.id;
-  // 1) Données principales, par lots de 100
-  for (const coll of COLLS) {
-    const pending = S[coll].filter(x => !x.syncedAt);
-    if (!pending.length) continue;
-    for (let i = 0; i < pending.length; i += 100) {
-      const chunk = pending.slice(i, i + 100);
-      const rows = chunk.map(({ syncedAt, ...rest }) => ({ ...rest, user_id: userId }));
-      const { error } = await SB.from(coll).upsert(rows, { onConflict: 'id' });
-      if (error) { console.warn('push ' + coll, error); break; }
-      chunk.forEach(x => x.syncedAt = Date.now());
-    }
-  }
-  // 2) Settings (une seule ligne)
-  if (!S.set.syncedAt) {
-    const { syncedAt, ...rest } = S.set;
-    const row = { ...rest, user_id: userId, u: S.set.u || Date.now() };
-    const { error } = await SB.from('settings').upsert(row, { onConflict: 'user_id' });
-    if (!error) S.set.syncedAt = Date.now();
-    else console.warn('push settings', error);
-  }
-  // 3) Suppressions
-  if (S.del.length) {
-    const dels = S.del.map(id => ({ id, user_id: userId }));
-    for (let i = 0; i < dels.length; i += 100) {
-      const { error } = await SB.from('deletions').upsert(dels.slice(i, i + 100), { onConflict: 'id' });
-      if (error) { console.warn('push deletions', error); break; }
-    }
-  }
-  await saveL();
-}
-
-async function pullAll() {
-  const userId = SESSION.user.id;
-  const meta = S.syncMeta = S.syncMeta || { lastPull: {} };
-  meta.lastPull = meta.lastPull || {};
-
-  for (const coll of COLLS) {
-    const since = meta.lastPull[coll] || 0;
-    let all = [], from = 0, pageSize = 1000, done = false;
-    while (!done) {
-      const { data, error } = await SB.from(coll).select('*').eq('user_id', userId).gt('u', since)
-        .order('u', { ascending: true }).range(from, from + pageSize - 1);
-      if (error) { console.warn('pull ' + coll, error); done = true; break; }
-      if (!data || !data.length) done = true;
-      else { all.push(...data); from += data.length; if (data.length < pageSize) done = true; }
-    }
-    const map = new Map(S[coll].map(x => [x.id, x]));
-    let maxU = since;
-    all.forEach(r => {
-      const clean = { ...r, u: Number(r.u) || 0, syncedAt: Date.now() };
-      delete clean.user_id; delete clean.synced_at;
-      if (clean.u > maxU) maxU = clean.u;
-      const l = map.get(clean.id);
-      if (!l) map.set(clean.id, clean);
-      else if (l.syncedAt === 0) { /* local en attente, on garde le local (le push le résoudra) */ }
-      else if (clean.u > (l.u || 0)) map.set(clean.id, clean);
-    });
-    S[coll] = [...map.values()].filter(x => !S.del.includes(x.id));
-    meta.lastPull[coll] = maxU;
-  }
-
-  // Settings
-  const { data: setRows, error: setErr } = await SB.from('settings').select('*').eq('user_id', userId).limit(1);
-  if (!setErr && setRows && setRows[0]) {
-    const r = { ...setRows[0] };
-    delete r.user_id; delete r.synced_at;
-    const rU = Number(r.u) || 0;
-    if (rU > (S.set.u || 0)) {
-      const { u, ...rest } = r;
-      S.set = { ...S.set, ...rest, u, syncedAt: Date.now() };
-    }
-  }
-
-  // Suppressions
-  const { data: dels } = await SB.from('deletions').select('id').eq('user_id', userId);
-  if (dels) {
-    dels.forEach(d => { if (!S.del.includes(d.id)) S.del.push(d.id); });
-    COLLS.forEach(coll => { S[coll] = S[coll].filter(x => !S.del.includes(x.id)); });
-  }
-
-  await saveL();
-}
-
-/* ================================================================
    INITIALISATION
    ================================================================ */
 (async function initApp() {
@@ -1017,95 +1022,4 @@ async function pullAll() {
   try { const h = await kv('r', 'h'); if (h) { FH = h; fileSync(0); } } catch (e) {}
   try { navigator.storage.persist(); } catch (e) {}
 })();
-  /* ================================================================
-   AJOUT : GESTION DE LA PAGE DE LOGIN
-   ================================================================ */
-document.getElementById('login-logo').src = LOGO_SMALL;
-let isSignupMode = false;
-
-function toggleMode(e) {
-  e.preventDefault();
-  isSignupMode = !isSignupMode;
-  document.getElementById('signup-fields').style.display = isSignupMode ? 'block' : 'none';
-  document.getElementById('login-btn').textContent = isSignupMode ? "Créer mon compte" : "Se connecter";
-  document.getElementById('toggle-msg').textContent = isSignupMode ? "Déjà un compte ?" : "Pas encore de compte ?";
-  document.getElementById('toggle-link').textContent = isSignupMode ? "Se connecter" : "Créer un compte";
-}
-
-async function handleLogin() {
-  const email = document.getElementById('login-email').value.trim();
-  const pwd = document.getElementById('login-pwd').value;
-  if (!email || !pwd) return alert("Remplissez l'email et le mot de passe.");
-
-  const btn = document.getElementById('login-btn');
-  btn.textContent = "Chargement...";
-  btn.disabled = true;
-
-  if (isSignupMode) {
-    // INSCRIPTION
-    const companyName = document.getElementById('signup-company').value.trim();
-    const logoFile = document.getElementById('signup-logo').files[0];
-    
-    if (!companyName) {
-      btn.textContent = "Créer mon compte"; btn.disabled = false;
-      return alert("Veuillez entrer le nom de votre entreprise.");
-    }
-
-    let logoBase64 = LOGO_SMALL;
-    if (logoFile) {
-      logoBase64 = await rd(logoFile); // Utilise la fonction de compression existante
-    }
-
-    const { data, error } = await SB.auth.signUp({
-      email, 
-      password: pwd,
-      options: { data: { company_name: companyName, logo: logoBase64 } }
-    });
-
-    if (error) {
-      alert("Erreur : " + error.message);
-      btn.textContent = "Créer mon compte"; btn.disabled = false;
-      return;
-    }
-    
-    // Connexion automatique après inscription
-    await SB.auth.signInWithPassword({ email, password: pwd });
-    
-  } else {
-    // CONNEXION
-    const { error } = await SB.auth.signInWithPassword({ email, password: pwd });
-    if (error) {
-      alert("Erreur : " + error.message);
-      btn.textContent = "Se connecter"; btn.disabled = false;
-      return;
-    }
-  }
-}
-
-/* Met à jour l'interface quand on est connecté/déconnecté */
-function checkLoginState(session) {
-  const loginScreen = document.getElementById('login-screen');
-  const header = document.querySelector('header');
-  const main = document.querySelector('main');
-
-  if (session) {
-    // Connecté : on cache le login et on affiche l'app
-    loginScreen.style.display = 'none';
-    header.style.display = 'grid';
-    main.style.display = 'block';
-
-    // Si c'est une nouvelle inscription, on récupère le nom et le logo
-    if (session.user.user_metadata?.company_name && !S.set.name) {
-      S.set.name = session.user.user_metadata.company_name;
-      if (session.user.user_metadata.logo) S.set.logo = session.user.user_metadata.logo;
-      touch(S.set);
-      save();
-    }
-  } else {
-    // Déconnecté : on cache l'app et on affiche le login
-    loginScreen.style.display = 'flex';
-    header.style.display = 'none';
-    main.style.display = 'none';
-  }
-}
 </script></body></html>
