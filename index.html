@@ -1045,7 +1045,7 @@ function imp(inp) {
   try { const h = await kv('r', 'h'); if (h) { FH = h; fileSync(0); } } catch (e) {}
   try { navigator.storage.persist(); } catch (e) {}
 })();
-  <script>
+ <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
   }
