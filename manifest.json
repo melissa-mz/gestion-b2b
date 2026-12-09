@@ -1,1 +1,21 @@
 
+{
+  "name": "Oraklick",
+  "short_name": "Oraklick",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5fa",
+  "theme_color": "#16295a",
+  "icons": [
+    {
+      "src": "logob2b.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "logob2b.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
