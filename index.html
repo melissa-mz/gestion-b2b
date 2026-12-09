@@ -350,7 +350,8 @@ async function save() {
   
   if (SESSION && navigator.onLine) {
     clearTimeout(SYNC_TIMER);
-    SYNC_TIMER = setTimeout(() => syncAll(), 500); 
+    // On attend 2 secondes de calme avant de synchroniser pour ne pas déranger la frappe
+    SYNC_TIMER = setTimeout(() => syncAll(), 2000); 
   }
 }
 
@@ -514,7 +515,7 @@ async function syncAll() {
     await pushAll();
     await pullAll();
     cloudStatus('✓ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
-    // On ne rafraîchit PAS la page 's' (Réglages) pour ne pas perdre le focus pendant la saisie
+    // On ne rafraîchit JAMAIS l'écran des réglages pour ne pas perdre le focus
     if (['hist','c','b','f','fv'].includes(V.p)) { try { R(); } catch (e) {} }
   } catch (e) {
     console.error(e);
@@ -610,7 +611,6 @@ const TAB = { hist:'hist', c:'c', cf:'c', b:'b', bf:'b', f:'f', fv:'f', s:'s' };
 function nav(p, id) { V = { p, id }; R(); scrollTo(0, 0); }
 
 function R() {
-  // Sauvegarde de la position du curseur pour ne pas perdre le focus
   const active = document.activeElement;
   const activeId = active ? active.id : null;
   const selStart = active && active.selectionStart ? active.selectionStart : null;
@@ -623,7 +623,6 @@ function R() {
   if (V.p == 'hist') hu();
   if (V.p == 'c') cu();
 
-  // Restauration du focus et du curseur
   if (activeId) {
     const el = document.getElementById(activeId);
     if (el) {
@@ -956,8 +955,8 @@ ${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
 </div>
 
 <div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des factures)</h4><div class="g">` +
-  SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}" oninput="updateSetting('${k}', this.value)"></div>`).join('') +
-  `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}" oninput="updateSetting('tva', this.value)"></div></div>
+  SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}" oninput="updateSetting('${k}', this.value)" onblur="forceSync()"></div>`).join('') +
+  `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}" oninput="updateSetting('tva', this.value)" onblur="forceSync()"></div></div>
 <p class="m" style="margin-top:12px; font-size:0.85em;">💡 Tout est sauvegardé automatiquement pendant que vous tapez.</p>
 </div>
 
@@ -967,10 +966,24 @@ ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><but
 <div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
 <button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>`;
 
+// Permet de sauvegarder sans latence en local, et de lancer la synchro intelligemment
 function updateSetting(key, val) {
   S.set[key] = val;
   touch(S.set);
-  save();
+  saveL(); // Instantané
+  
+  if (SESSION && navigator.onLine) {
+    clearTimeout(SYNC_TIMER);
+    // Attendre 2 secondes d'inactivité avant d'envoyer au cloud
+    SYNC_TIMER = setTimeout(() => syncAll(), 2000); 
+  }
+}
+
+function forceSync() {
+  if (SESSION && navigator.onLine) {
+    clearTimeout(SYNC_TIMER);
+    syncAll();
+  }
 }
 
 async function exp() {
