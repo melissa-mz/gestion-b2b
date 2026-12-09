@@ -964,10 +964,10 @@ ${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
 <p class="m" style="font-size:.85em">La synchronisation est automatique et en temps réel.</p>` : `<p class="m">Non connecté.</p>`}
 </div>
 
-<div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des factures)</h4><div class="g">` +
-  SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}" oninput="updateSetting('${k}', this.value)" onblur="forceSync()"></div>`).join('') +
-  `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}" oninput="updateSetting('tva', this.value)" onblur="forceSync()"></div></div>
-<p class="m" style="margin-top:12px; font-size:0.85em;">💡 Tout est sauvegardé automatiquement pendant que vous tapez.</p>
+<div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des devis)</h4><div class="g">` +
+  SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}"></div>`).join('') +
+  `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}"></div></div>
+<button class="btn" style="margin-top:20px;" onclick="saveSettings()">Enregistrer les informations</button>
 </div>
 
 <div class="card"><h4 style="margin-top:0">Fichier de sauvegarde automatique (PC)</h4><p class="m">Sauvegarde secondaire sur votre disque. La synchronisation cloud est la principale.</p>
@@ -975,7 +975,6 @@ ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><but
 
 <div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
 <button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>`;
-
 function updateSetting(key, val) {
   S.set[key] = val;
   touch(S.set);
