@@ -822,7 +822,7 @@ function delB() {
 P.f = () => `<h2>Factures</h2><div class="card">` +
   (S.factures.slice().sort((a, b) => b.d.localeCompare(a.d)).map(f => `<div class="row" onclick="nav('fv','${f.id}')"><span><b>${esc(f.num)}</b> ${esc(cl(f.c).name)}</span><span>${fm(T(f).ttc)}</span>${badge(f)}</div>`).join('') || '<span class="m">Aucune facture.</span>') + '</div>';
 const DI = {
-  fr: { inv:'FACTURE N°', date:'Date', des:'Désignation', qty:'Qté', pu:'PU HT', tht:'Total HT', tva:'TVA', tim:'Timbre', ttc:'Total TTC', tel:'Tél : ', rc:'RC : ', nif:'NIF : ', nis:'NIS : ', art:'ART : ', cur:' DA' },
+  fr: { inv:'DEVIS N°', date:'Date', des:'Désignation', qty:'Qté', pu:'PU HT', tht:'Total HT', tva:'TVA', tim:'Timbre', ttc:'Total TTC', tel:'Tél : ', rc:'RC : ', nif:'NIF : ', nis:'NIS : ', art:'ART : ', cur:' DA' },
   ar: { inv:'فاتورة رقم', date:'التاريخ', des:'البيان', qty:'الكمية', pu:'سعر الوحدة (دون رسم)', tht:'المبلغ خارج الرسم', tva:'الرسم على القيمة المضافة', tim:'حق الطابع', ttc:'المبلغ الإجمالي بالرسم', tel:'الهاتف : ', rc:'السجل التجاري : ', nif:'رقم التعريف الجبائي : ', nis:'رقم التعريف الإحصائي : ', art:'رقم المادة : ', cur:' دج' }
 };
 const NL = x => {
