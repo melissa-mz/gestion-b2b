@@ -306,7 +306,7 @@ const getLogo = () => S.set.logo || LOGO_ORIG || 'logob2b.jpg';
 const logoFallback = img => { img.onerror = null; img.src = LOGO_SMALL; };
 
 /* ================================================================
-   STOCKAGE LOCAL & SYNCHRONISATION AUTO (EN TEMPS RÉEL)
+   STOCKAGE LOCAL & SYNCHRONISATION AUTO
    ================================================================ */
 async function migrateOldIdb() {
   try {
@@ -350,7 +350,6 @@ const kv = async (m, k, v) => {
 let W, FH = null, FB = 0, SYNC_TIMER = null;
 const hasFS = !!window.showSaveFilePicker;
 
-// C'EST ICI QUE TOUT SE JOUE : Chaque fois que tu ajoutes/modifies, ça appelle syncAll
 async function save() { 
   await saveL(); 
   clearTimeout(W); 
@@ -358,7 +357,6 @@ async function save() {
   
   if (SESSION && navigator.onLine) {
     clearTimeout(SYNC_TIMER);
-    // 500 millisecondes après ta dernière touche, ça envoie au cloud automatiquement
     SYNC_TIMER = setTimeout(() => syncAll(), 500); 
   }
 }
@@ -497,7 +495,6 @@ function initSupabase() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && SESSION) syncAll(); });
 }
 
-// Déconnexion instantanée
 async function logoutUser() {
   await SB.auth.signOut();
   SESSION = null;
