@@ -269,7 +269,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
    CONFIGURATION
    ================================================================ */
 const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< COLLE TA CLÉ COMPLÈTE sb_publishable_... ICI
+const SUPABASE_ANON_KEY = ''sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy; // <<< COLLE TA CLÉ COMPLÈTE sb_publishable_... ICI
 
 const db = window.Dexie ? new Dexie('gestion_b2b') : { kv: {
   get: async k => { const t = localStorage.getItem('kv_' + k); return t ? JSON.parse(t) : undefined; },
@@ -1308,7 +1308,7 @@ function addSig(inp) {
 }
 function delSig() { S.set.sig = ''; touch(S.set); save(); R(); }
 </script>
-   <script>
+  <script>
 /* ===== TITRE DU DOCUMENT : DEVIS ou FACTURE (au choix, par document) ===== */
 const _fvBase = P.fv;
 
@@ -1331,7 +1331,7 @@ P.fv = () => {
          .replace('DEVIS arrêté à la somme de :', 'FACTURE arrêtée à la somme de :');
   }
 
-  // 👇 C'EST LA LIGNE AJOUTÉE : Elle supprime "FA-" de l'affichage 👇
+  // Supprime le "FA-" devant le numéro
   h = h.replace(/FA-/g, '');
 
   return h;
