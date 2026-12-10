@@ -799,7 +799,10 @@ function saveB(gen) {
 function genF(id) {
   const b = S.bons.find(x => x.id == id);
   if (b.f && S.factures.some(f => f.id == b.f)) return nav('fv', b.f);
-  const f = { id: uid(), num: 'FA-' + today().slice(0, 4) + '-' + pad(S.set.nf++), b: b.id, c: b.c, d: today(), l: JSON.parse(JSON.stringify(b.l)), tva: b.tva, t: b.t, scans: [] };
+  
+  // CORRECTION ICI : on prend la date du bon (b.d) au lieu de today()
+  const f = { id: uid(), num: 'FA-' + b.d.slice(0, 4) + '-' + pad(S.set.nf++), b: b.id, c: b.c, d: b.d, l: JSON.parse(JSON.stringify(b.l)), tva: b.tva, t: b.t, scans: [] };
+  
   S.set.u = Date.now();
   S.factures.push(touch(f));
   b.f = f.id;
@@ -860,7 +863,10 @@ function genBL(fid) {
   if (!f) return;
   const existing = S.livraisons.find(x => x.f == fid);
   if (existing) return nav('bl', existing.id);
-  const bl = { id: uid(), num: 'BL-' + today().slice(0,4) + '-' + pad(S.set.nf++), f: f.id, c: f.c, d: today(), l: JSON.parse(JSON.stringify(f.l)) };
+  
+  // CORRECTION ICI : on prend la date de la facture (f.d) au lieu de today()
+  const bl = { id: uid(), num: 'BL-' + f.d.slice(0,4) + '-' + pad(S.set.nf++), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)) };
+  
   S.set.u = Date.now();
   S.livraisons.push(touch(bl));
   save();
