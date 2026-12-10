@@ -882,11 +882,11 @@ P.fv = () => {
     </div>
   </div>
   <div style="margin:10px 0 0;font-size:.8em">1/1</div>
-  <div class="ov-x"><table class="dv">
-    <colgroup><col style="width:13%"><col style="width:33%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
-    <thead><tr><th>${X.ref}</th><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th><th>${X.pu}</th><th>${D.tva}</th><th>${X.tht}</th></tr></thead>
-    <tbody>${f.l.map(l => `<tr><td>${esc(l.r || '')}</td><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+f.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
-    <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+    <div class="ov-x"><table class="dv">
+    <colgroup><col style="width:46%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
+    <thead><tr><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th><th>${X.pu}</th><th>${D.tva}</th><th>${X.tht}</th></tr></thead>
+    <tbody>${f.l.map(l => `<tr><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+f.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
+    <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
   </table></div>
   <div class="ft">
     <div>
