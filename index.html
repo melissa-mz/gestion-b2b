@@ -290,9 +290,9 @@ addEventListener('afterprint', () => { document.title = _t; });
    ÉTAT GLOBAL
    ================================================================ */
 let S = {
-  clients: [], bons: [], factures: [], paiements: [], del: [],
+  clients: [], bons: [], factures: [], livraisons: [], paiements: [], del: [],
   set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 },
-  syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, paiements: 0 } }
+  syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, livraisons: 0, paiements: 0 } }
 };
 let V = { p: 'hist' };
 
@@ -504,7 +504,7 @@ async function logoutUser() {
   if (pending && !confirm('Certaines données ne sont pas encore synchronisées. Se déconnecter quand même ?')) return;
   await SB.auth.signOut();
   SESSION = null;
-  S = { clients: [], bons: [], factures: [], paiements: [], del: [], set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 }, syncMeta: { lastPull: {} } };
+  S = { clients: [], bons: [], factures: [], livraisons: [], paiements: [], del: [], set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 }, syncMeta: { lastPull: {} } };
   await saveL();
   checkLoginState(null);
 }
@@ -516,7 +516,7 @@ function cloudStatus(msg) {
   const el = $('#cy');
   if (el) el.textContent = msg ? '☁ ' + msg : '';
 }
-const COLLS = ['clients', 'bons', 'factures', 'paiements'];
+const COLLS = ['clients', 'bons', 'factures', 'livraisons', 'paiements'];
 let SYNCING = false;
 
 async function syncAll() {
@@ -529,7 +529,7 @@ async function syncAll() {
     if (cn && !S.set.name) { S.set.name = cn; touch(S.set); await saveL(); }
     await pushAll();
     cloudStatus('✓ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
-    if (['hist','c','b','f','fv'].includes(V.p)) { try { R(); } catch (e) {} }
+    if (['hist','c','b','f','fv','bl'].includes(V.p)) { try { R(); } catch (e) {} }
   } catch (e) {
     console.error(e);
     cloudStatus('Erreur : ' + (e.message || e));
@@ -616,7 +616,7 @@ async function pullAll() {
 /* ================================================================
    NAVIGATION & VUES (UI)
    ================================================================ */
-const TAB = { hist:'hist', c:'c', cf:'c', b:'b', bf:'b', f:'f', fv:'f', s:'s' };
+const TAB = { hist:'hist', c:'c', cf:'c', b:'b', bf:'b', f:'f', fv:'f', bl:'f', s:'s' };
 function nav(p, id) { V = { p, id }; R(); scrollTo(0, 0); }
 
 function R() {
@@ -827,8 +827,55 @@ function delB() {
 }
 
 /* ================= FACTURES ================= */
-P.f = () => `<h2>Factures</h2><div class="card">` +
-  (S.factures.slice().sort((a, b) => b.d.localeCompare(a.d)).map(f => `<div class="row" onclick="nav('fv','${f.id}')"><span><b>${esc(f.num)}</b> ${esc(cl(f.c).name)}</span><span>${fm(T(f).ttc)}</span>${badge(f)}</div>`).join('') || '<span class="m">Aucune facture.</span>') + '</div>';
+P.f = () => `<h2>Factures</h2>
+<div class="table-wrap">
+  <table class="data-table h">
+    <thead><tr>
+      <th>Client</th>
+      <th class="center">Bon de commande</th>
+      <th class="center">Facture</th>
+      <th class="center">Bon de livraison</th>
+      <th class="right">Montant TTC</th>
+      <th class="center">Paiement</th>
+    </tr></thead>
+    <tbody>
+      ${S.factures.slice().sort((a, b) => b.d.localeCompare(a.d)).map(f => {
+        const b = S.bons.find(x => x.f == f.id);
+        const bl = S.livraisons.find(x => x.f == f.id);
+        return `<tr>
+          <td><b>${esc(cl(f.c).name)}</b></td>
+          <td class="center">${b ? `<button class="btn view-btn" onclick="nav('bf','${b.id}')">Voir bon</button>` : '<span class="m">-</span>'}</td>
+          <td class="center"><button class="btn view-btn" onclick="nav('fv','${f.id}')">Voir facture</button></td>
+          <td class="center">${bl ? `<button class="btn view-btn" onclick="nav('bl','${bl.id}')">Voir BL</button>` : `<button class="btn view-btn" onclick="genBL('${f.id}')">Générer BL</button>`}</td>
+          <td class="right"><b>${fm(T(f).ttc)}</b></td>
+          <td class="center">${badge(f)}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="center m" style="padding:20px">Aucune facture.</td></tr>'}
+    </tbody>
+  </table>
+</div>`;
+
+function genBL(fid) {
+  const f = S.factures.find(x => x.id == fid);
+  if (!f) return;
+  const existing = S.livraisons.find(x => x.f == fid);
+  if (existing) return nav('bl', existing.id);
+  const bl = { id: uid(), num: 'BL-' + today().slice(0,4) + '-' + pad(S.set.nf++), f: f.id, c: f.c, d: today(), l: JSON.parse(JSON.stringify(f.l)), tva: f.tva, t: f.t };
+  S.set.u = Date.now();
+  S.livraisons.push(touch(bl));
+  save();
+  nav('bl', bl.id);
+}
+
+function delBL() {
+  if (!confirm('Supprimer ce bon de livraison ?')) return;
+  const id = V.id;
+  S.livraisons = S.livraisons.filter(x => x.id != id);
+  S.del.push(id);
+  save();
+  nav('f');
+}
+
 const DI = {
   fr: { inv:'DEVIS N°', date:'Date', des:'Désignation', qty:'Qté', pu:'PU HT', tht:'Total HT', tva:'TVA', tim:'Timbre', ttc:'Total TTC', tel:'Tél : ', rc:'RC : ', nif:'NIF : ', nis:'NIS : ', art:'ART : ', cur:' DA', sig:'Signature et cachet' },
   ar: { inv:'فاتورة رقم', date:'التاريخ', des:'البيان', qty:'الكمية', pu:'سعر الوحدة (دون رسم)', tht:'المبلغ خارج الرسم', tva:'الرسم على القيمة المضافة', tim:'حق الطابع', ttc:'المبلغ الإجمالي بالرسم', tel:'الهاتف : ', rc:'السجل التجاري : ', nif:'رقم التعريف الجبائي : ', nis:'رقم التعريف الإحصائي : ', art:'رقم المادة : ', cur:' دج', sig:'التوقيع والختم' }
@@ -907,8 +954,69 @@ P.fv = () => {
 </div>`;
 };
 
+P.bl = () => {
+  const bl = S.livraisons.find(x => x.id == V.id); if (!bl) return P.f();
+  const c = cl(bl.c), s = S.set, t = T(bl), A = bl.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
+  const M = n => fm(n).replace(' DA', D.cur), N = n => fm(n).replace(' DA', '');
+  
+  D.inv = A ? 'سند تسليم رقم' : 'BON DE LIVRAISON N°';
+
+  const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
+    : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'DEVIS arrêté à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
+  
+  const I = (a, k) => k ? `<div>${a}<bdi>${esc(k)}</bdi></div>` : '';
+  
+  return `<div class="np"><h2>Bon de livraison ${esc(bl.num)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delBL()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
+<div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
+  <div class="sheet-logo"><img src="logob2b.jpg" alt="Logo"></div>
+  <div class="ent" style="margin-top:20px;">
+    <div class="nm">${esc(s.name || 'Mon entreprise')}</div>
+    ${s.capital ? `<div><b>${X.cap}</b><bdi>${esc(s.capital)}</bdi></div>` : ''}
+    ${s.act ? `<div><b>${X.act}</b><bdi>${esc(s.act)}</bdi></div>` : ''}
+    ${s.addr ? `<div><bdi>${esc(s.addr)}</bdi></div>` : ''}
+    <div>${s.rc ? `<b>${D.rc}</b><bdi>${esc(s.rc)}</bdi>` : ''}${s.rc && s.ai ? ' &nbsp;·&nbsp; ' : ''}${s.ai ? `<b>${X.ai}</b><bdi>${esc(s.ai)}</bdi>` : ''}</div>
+    <div>${s.nis ? `<b>${D.nis}</b><bdi>${esc(s.nis)}</bdi>` : ''}${s.nis && s.nif ? ' &nbsp;·&nbsp; ' : ''}${s.nif ? `<b>${D.nif}</b><bdi>${esc(s.nif)}</bdi>` : ''}${s.art ? ` &nbsp;·&nbsp; <b>${D.art}</b><bdi>${esc(s.art)}</bdi>` : ''}</div>
+    ${s.rib ? `<div><b>${X.rib}</b><bdi>${esc(s.rib)}</bdi></div>` : ''}
+    ${s.tel || s.email ? `<div>${s.tel ? `${D.tel}<bdi>${esc(s.tel)}</bdi>` : ''}${s.tel && s.email ? ' &nbsp;·&nbsp; ' : ''}${s.email ? `${X.mail}<bdi>${esc(s.email)}</bdi>` : ''}</div>` : ''}
+  </div>
+  <div class="cadre">
+    <h3>${D.inv} : ${esc(bl.num)}</h3>
+    <div class="cg">
+      <div>${I(X.date, dt(bl.d))}${I(X.cl, c.name)}${I(X.ad, c.addr)}</div>
+      <div>${I(X.code, c.code)}${I(D.tel, c.tel)}</div>
+      <div>${I(X.reg, c.rc)}${I(X.mf, c.nif)}${I(X.art, c.art)}</div>
+    </div>
+  </div>
+  <div style="margin:10px 0 0;font-size:.8em">1/1</div>
+    <div class="ov-x"><table class="dv">
+    <colgroup><col style="width:46%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
+    <thead><tr><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th><th>${X.pu}</th><th>${D.tva}</th><th>${X.tht}</th></tr></thead>
+    <tbody>${bl.l.map(l => `<tr><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+bl.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
+    <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+  </table></div>
+  <div class="ft">
+    <div>
+      <div><span class="pill">${bl.l.length}${X.n}</span><span class="pill">${X.par}</span></div>
+    </div>
+    <div class="tot">
+      <div><span>${D.tht}</span><bdi>${M(t.ht)}</bdi></div>
+      <div><span>${D.tva}</span><bdi>${M(t.v)}</bdi></div>
+      ${t.t ? `<div><span>${D.tim}</span><bdi>${M(t.t)}</bdi></div>` : ''}
+      <div><span>${X.net}</span><bdi>${M(t.ttc)}</bdi></div>
+    </div>
+  </div>
+  <div class="sig-wrap">
+    <div class="sig-label">${D.sig}</div>
+    <div class="sign"></div>
+  </div>
+</div>`;
+};
+
 const FV = () => S.factures.find(x => x.id == V.id);
-function setL(l) { const f = FV(); f.lang = l; touch(f); save(); R(); }
+function setL(l) { 
+  if (V.p == 'fv') { const f = FV(); f.lang = l; touch(f); save(); R(); }
+  if (V.p == 'bl') { const bl = S.livraisons.find(x => x.id == V.id); bl.lang = l; touch(bl); save(); R(); }
+}
 function togP() { const f = FV(); f.paid = !f.paid; f.pdate = f.paid ? today() : ''; touch(f); save(); R(); }
 function dupF() {
   const o = FV(), f = JSON.parse(JSON.stringify(o));
@@ -921,12 +1029,14 @@ function dupF() {
   nav('fv', f.id);
 }
 function delF() {
-  if (!confirm('Supprimer cette facture ?')) return;
+  if (!confirm('Supprimer cette facture et son BL associé ?')) return;
   const id = V.id;
   S.paiements.filter(p => p.f == id).forEach(p => S.del.push(p.id));
   S.paiements = S.paiements.filter(p => p.f != id);
   S.bons.forEach(b => { if (b.f == id) { b.f = null; touch(b); } });
   S.factures = S.factures.filter(f => f.id != id);
+  S.livraisons.filter(bl => bl.f == id).forEach(bl => S.del.push(bl.id));
+  S.livraisons = S.livraisons.filter(bl => bl.f != id);
   S.del.push(id);
   save();
   nav('f');
@@ -1015,7 +1125,7 @@ async function exp() {
 }
 function merge(d) {
   S.del = [...new Set([...S.del, ...(d.del || [])])];
-  ['clients','bons','factures','paiements'].forEach(k => {
+  ['clients','bons','factures','livraisons','paiements'].forEach(k => {
     const m = new Map(S[k].map(x => [x.id, x]));
     (d[k] || []).forEach(x => { const o = m.get(x.id); if (!o || (x.u || 0) > (o.u || 0)) m.set(x.id, x); });
     S[k] = [...m.values()].filter(x => !S.del.includes(x.id));
@@ -1049,7 +1159,7 @@ function imp(inp) {
       S = {
         ...S, ...d,
         set: { ...S.set, ...(d.set || {}) },
-        syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, paiements: 0, ...((d.syncMeta || {}).lastPull || {}) } }
+        syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, livraisons: 0, paiements: 0, ...((d.syncMeta || {}).lastPull || {}) } }
       };
     }
   } catch (e) { console.error(e); }
@@ -1066,12 +1176,23 @@ function imp(inp) {
 </script>
  <script>
 /* ===== CACHET ET SIGNATURE ===== */
-const _fv = P.fv, _ps = P.s;
+const _fv = P.fv, _ps = P.s, _bl = P.bl;
 
 P.fv = () => {
   const avec = !(S.set.noSig || {})[V.id];
   const img = avec && S.set.sig ? `<img src="${esc(S.set.sig)}" alt="Cachet et signature" style="max-width:100%;max-height:100%">` : '';
   return _fv()
+    .replace('العربية</button>', () => `العربية</button>
+      <div style="margin-top:6px"><span class="m">Cachet et signature :</span>
+      <button class="btn ${avec ? '' : 's'}" onclick="setSig(true)">Avec</button>
+      <button class="btn ${avec ? 's' : ''}" onclick="setSig(false)">Sans</button></div>`)
+    .replace('<div class="sign"></div>', () => `<div class="sign">${img}</div>`);
+};
+
+P.bl = () => {
+  const avec = !(S.set.noSig || {})[V.id];
+  const img = avec && S.set.sig ? `<img src="${esc(S.set.sig)}" alt="Cachet et signature" style="max-width:100%;max-height:100%">` : '';
+  return _bl()
     .replace('العربية</button>', () => `العربية</button>
       <div style="margin-top:6px"><span class="m">Cachet et signature :</span>
       <button class="btn ${avec ? '' : 's'}" onclick="setSig(true)">Avec</button>
