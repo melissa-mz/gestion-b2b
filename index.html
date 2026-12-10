@@ -131,8 +131,6 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 
 .ft{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:8px}
 .pill{display:inline-block;border:1px solid #1c2640;border-radius:99px;padding:3px 18px;margin:0 8px 8px 0;font-size:.85em}
-.sheet table.tx{width:auto;border-collapse:collapse;margin:4px 0 0}
-.sheet .tx th,.sheet .tx td{border:1px solid #1c2640;padding:4px 12px;font-size:.85em;text-align:center;background:#fff}
 .tot{min-width:270px;font-variant-numeric:tabular-nums}
 .tot div{display:flex;justify-content:space-between;gap:24px;padding:4px 10px;border:1px solid #1c2640;border-top:0}
 .tot div:first-child{border-top:1px solid #1c2640}
@@ -363,7 +361,6 @@ async function save() {
   
   if (SESSION && navigator.onLine) {
     clearTimeout(SYNC_TIMER);
-    // On attend 2 secondes de calme avant de synchroniser pour ne pas déranger la frappe
     SYNC_TIMER = setTimeout(() => syncAll(), 2000); 
   }
 }
@@ -522,15 +519,11 @@ async function syncAll() {
   SYNCING = true;
   cloudStatus('Sync…');
   try {
-    // 1) on récupère d'abord ce qui est dans le cloud
     await pullAll();
-    // 2) nom d'entreprise par défaut seulement si encore vide
     const cn = SESSION.user.user_metadata && SESSION.user.user_metadata.company_name;
     if (cn && !S.set.name) { S.set.name = cn; touch(S.set); await saveL(); }
-    // 3) puis on envoie ce qui est en attente
     await pushAll();
     cloudStatus('✓ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
-    // On ne rafraîchit JAMAIS l'écran des réglages pour ne pas perdre le focus
     if (['hist','c','b','f','fv'].includes(V.p)) { try { R(); } catch (e) {} }
   } catch (e) {
     console.error(e);
@@ -553,7 +546,6 @@ async function pushAll() {
       chunk.forEach(x => x.syncedAt = Date.now());
     }
   }
-  /* Réglages : tout est stocké dans UNE colonne "data" (jsonb) */
   if (!S.set.syncedAt) {
     const { syncedAt, ...rest } = S.set;
     const row = { user_id: userId, u: S.set.u || Date.now(), data: rest };
@@ -594,14 +586,13 @@ async function pullAll() {
       if (clean.u > maxU) maxU = clean.u;
       const l = map.get(clean.id);
       if (!l) map.set(clean.id, clean);
-      else if (l.syncedAt === 0) { /* local en attente */ }
+      else if (l.syncedAt === 0) { }
       else if (clean.u > (l.u || 0)) map.set(clean.id, clean);
     });
     S[coll] = [...map.values()].filter(x => !S.del.includes(x.id));
     meta.lastPull[coll] = maxU;
   }
 
-  /* Réglages : lecture depuis la colonne "data" */
   const { data: setRows, error: setErr } = await SB.from('settings').select('u,data').eq('user_id', userId).limit(1);
   if (setErr) throw new Error('Réglages : ' + setErr.message);
   if (setRows && setRows[0] && setRows[0].data) {
@@ -855,7 +846,6 @@ P.fv = () => {
   const c = cl(f.c), s = S.set, t = T(f), A = f.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
   const M = n => fm(n).replace(' DA', D.cur), N = n => fm(n).replace(' DA', '');
   
-  // Modification du dictionnaire arabe pour dire "Devis" et non "Facture"
   if (A) {
     D.inv = 'عرض سعر رقم';
   }
@@ -863,7 +853,6 @@ P.fv = () => {
   const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
     : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'DEVIS arrêté à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
   
-  // Utilisation de <bdi> (Bidirectional Isolation) : la méthode absolue pour corriger l'arabe
   const I = (a, k) => k ? `<div>${a}<bdi>${esc(k)}</bdi></div>` : '';
   
   return `<div class="np"><h2>Devis ${esc(f.num)} ${badge(f)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="dupF()">Dupliquer</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delF()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
@@ -896,7 +885,6 @@ P.fv = () => {
   <div class="ft">
     <div>
       <div><span class="pill">${f.l.length}${X.n}</span><span class="pill">${X.par}</span></div>
-      <table class="tx"><tr><th>${X.tx}</th><th>${X.base}</th></tr><tr><td>${N(+f.tva)}</td><td>${N(t.ht)}</td></tr></table>
     </div>
     <div class="tot">
       <div><span>${D.tht}</span><bdi>${M(t.ht)}</bdi></div>
