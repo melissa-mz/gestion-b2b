@@ -114,6 +114,10 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 
 .sheet{background:#fff;color:#0f1a33;border:1px solid #e1e6f0;border-radius:var(--r);padding:26px;margin:12px 0;box-shadow:var(--sh-lg);font-size:.95em}
 
+/* ===== LOGO EN HAUT DU DEVIS ===== */
+.sheet .sheet-logo{text-align:center;margin:0 0 14px}
+.sheet .sheet-logo img{height:80px;width:auto;max-width:100%;object-fit:contain}
+
 .ent{text-align:center;font-size:.85em;line-height:1.55}
 .ent .nm{font-size:1.5em;font-weight:800;letter-spacing:.02em}
 .cadre{border:1px solid #1c2640;border-radius:14px;padding:10px 16px;margin-top:14px}
@@ -137,9 +141,9 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 .tot div:last-child{font-weight:700}
 .arr{margin-top:18px;font-size:.9em}
 
-/* ====== SIGNATURE ====== */
+/* ====== SIGNATURE (sans cadre) ====== */
 .sign{height:110px;background:transparent}
-  .sig-wrap{margin-top:24px;width:240px;margin-inline-start:auto;text-align:end}
+.sig-wrap{margin-top:24px;width:240px;margin-inline-start:auto;text-align:end}
 .sig-label{font-weight:700;font-size:.9em;margin-bottom:6px;color:#1c2640}
 
 .table-wrap { overflow-x: auto; background: var(--c); border-radius: var(--r); border: 1px solid var(--b); box-shadow: var(--sh); margin-bottom: 12px; }
@@ -181,6 +185,7 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 @media(max-width:560px){
   .ln{grid-template-columns:1fr 56px 84px 30px;gap:6px}
   .sheet{padding:16px;font-size:.88em;border-radius:10px}
+  .sheet .sheet-logo img{height:60px}
   .cg{grid-template-columns:1fr}
   .ent .nm{font-size:1.25em}
   header{grid-template-columns:auto 1fr auto;padding:6px 10px}
@@ -857,6 +862,7 @@ P.fv = () => {
   
   return `<div class="np"><h2>Devis ${esc(f.num)} ${badge(f)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="dupF()">Dupliquer</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delF()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
 <div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
+  <div class="sheet-logo"><img src="logob2b.jpg" alt="Logo"></div>
   <div class="ent" style="margin-top:20px;">
     <div class="nm">${esc(s.name || 'Mon entreprise')}</div>
     ${s.capital ? `<div><b>${X.cap}</b><bdi>${esc(s.capital)}</bdi></div>` : ''}
