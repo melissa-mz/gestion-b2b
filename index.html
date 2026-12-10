@@ -256,7 +256,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
     <button id="logout-btn-nav" style="display:none;" onclick="logoutUser()">Déconnexion</button>
   </nav>
   <span id="sy" class="m" style="display:inline-flex;gap:8px;justify-content:flex-end;align-items:center">
-    <span id="ver" style="opacity:.55;font-size:.9em">v14</span>
+    <span id="ver" style="opacity:.55;font-size:.9em">v15</span>
     <span id="fy"></span>
     <span id="cy" style="font-size:0.9em; opacity:0.8;"></span>
   </span>
@@ -316,6 +316,15 @@ const st = f => f.paid ? ['Payée','ok'] : ['Pas encore payée','ko'];
 const badge = f => { const s = st(f); return `<span class="tag ${s[1]}">${s[0]}</span>`; };
 const touch = x => { x.u = Date.now(); x.syncedAt = 0; return x; };
 const pad = (n, l = 4) => String(n).padStart(l, '0');
+
+/* Numérotation qui "bouche les trous" : prend le plus petit numéro libre de l'année */
+function nextNum(prefix, list, year) {
+  const re = new RegExp('^' + prefix + '-' + year + '-(\\d+)$');
+  const used = new Set(list.map(x => { const m = re.exec(x.num || ''); return m ? +m[1] : 0; }));
+  let n = 1;
+  while (used.has(n)) n++;
+  return prefix + '-' + year + '-' + pad(n);
+}
 
 /* ================================================================
    STOCKAGE LOCAL & SYNCHRONISATION AUTO
@@ -838,9 +847,7 @@ function saveB(gen) {
       }
     }
   } else {
-    // 👇 Si aucun bon, on repart à 1
-    if (S.bons.length === 0) S.set.nb = 1;
-    d.num = 'BC-' + d.d.slice(0, 4) + '-' + pad(S.set.nb++);
+    d.num = nextNum('BC', S.bons, d.d.slice(0, 4));
     S.set.u = Date.now();
     b = d;
     S.bons.push(b);
@@ -867,11 +874,8 @@ function genF(id) {
     save();
     return nav('fv', b.f);
   }
-  
-  // 👇 C'EST LA LIGNE MAGIQUE : Si aucune facture, on repart à 1 👇
-  if (S.factures.length === 0) S.set.nf = 1;
 
-  const f = { id: uid(), num: 'FA-' + b.d.slice(0, 4) + '-' + pad(S.set.nf++), b: b.id, c: b.c, d: b.d, l: JSON.parse(JSON.stringify(b.l)), tva: b.tva, t: b.t, scans: [] };
+  const f = { id: uid(), num: nextNum('FA', S.factures, b.d.slice(0, 4)), b: b.id, c: b.c, d: b.d, l: JSON.parse(JSON.stringify(b.l)), tva: b.tva, t: b.t, scans: [] };
   S.set.u = Date.now();
   S.factures.push(touch(f));
   b.f = f.id;
@@ -881,8 +885,7 @@ function genF(id) {
 function dupB() {
   const b = JSON.parse(JSON.stringify(V.d));
   b.id = uid();
-  if (S.bons.length === 0) S.set.nb = 1;
-  b.num = 'BC-' + today().slice(0, 4) + '-' + pad(S.set.nb++);
+  b.num = nextNum('BC', S.bons, today().slice(0, 4));
   b.d = today();
   b.f = null;
   S.set.u = Date.now();
@@ -940,7 +943,7 @@ function genBL(fid) {
     return nav('bl', existing.id);
   }
   
-  const bl = { id: uid(), num: 'BL-' + f.d.slice(0,4) + '-' + pad(S.set.nf++), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)), tva: f.tva, t: f.t };
+  const bl = { id: uid(), num: nextNum('BL', S.livraisons, f.d.slice(0,4)), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)), tva: f.tva, t: f.t };
   S.set.u = Date.now();
   S.livraisons.push(touch(bl));
   save();
@@ -1106,12 +1109,9 @@ function setL(l) {
 }
 function togP() { const f = FV(); f.paid = !f.paid; f.pdate = f.paid ? today() : ''; touch(f); save(); R(); }
 function dupF() {
-  // 👇 C'EST LA LIGNE MAGIQUE : Si aucune facture, on repart à 1 👇
-  if (S.factures.length === 0) S.set.nf = 1;
-
   const o = FV(), f = JSON.parse(JSON.stringify(o));
   f.id = uid();
-  f.num = 'FA-' + today().slice(0, 4) + '-' + pad(S.set.nf++);
+  f.num = nextNum('FA', S.factures, today().slice(0, 4));
   f.d = today(); f.b = null; f.scans = [];
   S.set.u = Date.now();
   S.factures.push(touch(f));
