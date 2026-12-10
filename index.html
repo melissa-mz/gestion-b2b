@@ -1064,12 +1064,27 @@ function imp(inp) {
     navigator.serviceWorker.register('sw.js');
   }
 </script>
-  <script>
+ <script>
 /* ===== CACHET ET SIGNATURE ===== */
 const _fv = P.fv, _ps = P.s;
 
-P.fv = () => _fv().replace('<div class="sign"></div>', () =>
-  `<div class="sign">${S.set.sig ? `<img src="${esc(S.set.sig)}" alt="Cachet et signature" style="max-width:100%;max-height:100%">` : ''}</div>`);
+P.fv = () => {
+  const avec = !(S.set.noSig || {})[V.id];
+  const img = avec && S.set.sig ? `<img src="${esc(S.set.sig)}" alt="Cachet et signature" style="max-width:100%;max-height:100%">` : '';
+  return _fv()
+    .replace('العربية</button>', () => `العربية</button>
+      <div style="margin-top:6px"><span class="m">Cachet et signature :</span>
+      <button class="btn ${avec ? '' : 's'}" onclick="setSig(true)">Avec</button>
+      <button class="btn ${avec ? 's' : ''}" onclick="setSig(false)">Sans</button></div>`)
+    .replace('<div class="sign"></div>', () => `<div class="sign">${img}</div>`);
+};
+
+function setSig(avec) {
+  const n = { ...(S.set.noSig || {}) };
+  if (avec) delete n[V.id]; else n[V.id] = true;
+  S.set.noSig = n;
+  touch(S.set); save(); R();
+}
 
 P.s = () => _ps() + `<div class="card"><h4 style="margin-top:0">Cachet et signature</h4>
   ${S.set.sig ? `<img src="${esc(S.set.sig)}" style="max-height:110px;max-width:100%;display:block;margin-bottom:8px"><button class="btn d" onclick="delSig()">Retirer</button>` : ''}
