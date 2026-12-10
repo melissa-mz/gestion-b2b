@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.json">
 <script>
 /* Petit logo (en-tête de l'appli uniquement) */
-const LOGO_SMALL='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgwODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBETHBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAD0AeAMBIgACEQEDEQH/xAAxAAEBAAIDAQEAAAAAAAAAAAAAAwIEAQYHCAUBAQEBAQAAAAAAAAAAAAAAAAABAgP/2gAMAwEAAhADEAAAAPd7RuYshiyE+v8AknU+2Pqjnwv3blrFklxZCAF4XAAPnTv/AKF02vPPf9HdjkAEALwuAJ86x+NpdtkaO5rbZtAAgBeGRVIJVRxKwxxoMs5KqkMQf//EADEQAAIBAwMCBAQEBwAAAAAAAAECAwAEEgURUSAxBhMhQRAUIjIHFWFxFlKCkaGiwf/aAAgBAQABPwCsE4rFeKxXisV4rBeKfyo1LOQAOTX8VeGPmPl/ze083fbDzV33pPKdQyEMD7g1gvFYrxWK8VivFYLx8OOr8TvEdzNqJ0eGQrBEimYA/ez9lNeGPC1xrM8HnxTx6c5kQzR4feg+0A71+HWvT2Guz6DLM8lrnOkGXdDC+3Ue5rjq8f6QbLxdDdzoDZ3c0Bdz9n0EBwf6KsdX8H2zxW8GrabFCL30jhkQLsY+4rwboNzP4wlviUMMM91IdjuVMjnAH91bqPc1x1X1hZ39v5NzEHB/xtT+ANLeQn5q6CHuiPh/soDVp2mWOl2q21lAkUS+yilKsqsrAhhuCDuCOk9zXHTNIYoZZRG0hRC2C+rNsN9hT66kVwX3lkjwYALDKF9XG2+6/cFpb69nmnwmuHjEd2YkEckbI65lHYkfUpG2IqbV1hkhha2kbK4Nu7+ysQu398q07P8ALbAOCHFumQI2O+3Se5rjokkSJGkc7Ko3JqS7ijRXaVwDIU2w3IYe1OySyfLyShmCeZiUB9Adt6S5SVUnWaQo+MYGHoXY7b/8pbLTLaTcQxxtbLmpEQ+nzCe36k01wqNCrO4aQkKpQbkr36T3NcdEhBDI0DOp9DwaaKB1wks2IDFvX+Y++9EIJDL8q4kAOze/bbYUsFvGhjWzbAkNsNwNxRWJswbRjmgRv1Vewp4oXERa2Zingu/dTSsxI3idf36D3Pwzbms35rN+aybmsm5rJuaybmsm5rJuaybms35rN+azbn4f/8QAIREAAQMDBAMAAAAAAAAAAAAAAgABESAhUQMSMUEQYoH/2gAIAQIBAT8A8jpSG8ihukQuLxW5k7C0cNHKkijc/UVz6uvj1Xyr5V80f//EAB4RAQABAgcAAAAAAAAAAAAAAAERACACECEiMDGB/9oACAEDAQE/AM3HugJoZvA1qA6v95f/2Q==';
+const LOGO_SMALL='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgwODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBETHBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAD0AeAMBIgACEQEDEQH/xAAxAAEBAAIDAQEAAAAAAAAAAAAAAwIEAQYHCAUBAQEBAQAAAAAAAAAAAAAAAAABAgP/2gAMAwEAAhADEAAAAPd7RuYshiyE+v8AknU+2Pqjnwv3blrFklxZCAF4XAAPnTv/AKF02vPPf9HdjkAEALwuAJ86x+NpdtkaO5rbZtAAgBeGRVIJVRxKwxxoMs5KqkMQf//EADEQAAIBAwMCBAQEvwAAAAAAAAECAwAEEgURUSAxBhNBEBBhQRN4MWEUUjKCkaGiwf/aAAgBAQABPwCsE4rFeKxXisV4rBeKfyo1LOQAOTX8VeGPmPl/ze083fbDzV33pPKdQyEMD7g1gvFYrxWK8VivFYLx8OOr8TvEdzNqJ0eGQrBEimYA/ez9lNeGPC1xrM8HnxTx6c5kQzR4feg+0A71+HWvT2Guz6DLM8lrnOkGXdDC+3Ue5rjq8f6QbLxdDdzoDZ3c0Bdz9n0EBwf6KsdX8H2zxW8GrabFCL30jhkQLsY+4rwboNzP4wlviUMMM91IdjuVMjnAH91bqPc1x1X1hZ39v5NzEHB/xtT+ANLeQn5q6CHuiPh/soDVp2mWOl2q21lAkUS+yilKsqsrAhhuCDuCOk9zXHTNIYoZZRG0hRC2C+rNsN9hT66kVwX3lkjwYALDKF9XG2+6/cFpb69nmnwmuHjEd2YkEckbI65lHYkfUpG2IqbV1hkhha2kbK4Nu7+ysQu398q07P8ALbAOCHFumQI2O+3Se5rjokkSJGkc7Ko3JqS7ijRXaVwDIU2w3IYe1OySyfLyShmCeZiUB9Adt6S5SVUnWaQo+MYGHoXY7b/8pbLTLaTcQxxtbLmpEQ+nzCe36k01wqNCrO4aQkKpQbkr36T3NcdEhBDI0DOp9DwaaKB1wks2IDFvX+Y++9EIJDL8q4kAOze/bbYUsFvGhjWzbAkNsNwNxRWJswbRjmgRv1Vewp4oXERa2Zingu/dTSsxI3idf36D3Pwzbms35rN+aybmsm5rJuaybms35rN+azbn4f/8QAIREAAQMDBAMAAAAAAAAAAAAAAgABESAhUQMSMUEQYoH/2gAIAQIBAT8A8jpSG8ihukQuLxW5k7C0cNHKkijc/UVz6uvj1Xyr5V80f//EAB4RAQABAgcAAAAAAAAAAAAAAAERACACECEiMDGB/9oACAEDAQE/AM3HugJoZvA1qA6v95f/2Q==';
 const LOGO_ORIG='';
 (function(){
   [['icon'],['apple-touch-icon']].forEach(([r])=>{const l=document.createElement('link');l.rel=r;if(r=='icon')l.type='image/jpeg';l.href=LOGO_SMALL;document.head.appendChild(l)});
@@ -268,10 +268,13 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
    CONFIGURATION
    ================================================================ */
 const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< COLLE TA CLÉ sb_publishable_... ICI
+const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< COLLE TA CLÉ COMPLÈTE sb_publishable_... ICI
 
-const db = new Dexie('gestion_b2b');
-db.version(1).stores({ kv: 'k' });
+/* Base locale : Dexie si disponible, sinon repli sur localStorage (l'appli ne plante plus) */
+const db = window.Dexie ? new Dexie('gestion_b2b') : { kv: {
+  get: async k => { const t = localStorage.getItem('kv_' + k); return t ? JSON.parse(t) : undefined; },
+  put: async o => localStorage.setItem('kv_' + o.k, JSON.stringify(o)) } };
+if (window.Dexie) db.version(1).stores({ kv: 'k' });
 
 let SB = null, SESSION = null;
 
@@ -951,10 +954,20 @@ function delBL() {
   nav('f');
 }
 
+/* Libellés communs (jamais modifiés par le code : l'objet est gelé) */
 const DI = {
-  fr: { inv:'DEVIS N°', date:'Date', des:'Désignation', qty:'Qté', pu:'PU HT', tht:'Total HT', tva:'TVA', tim:'Timbre', ttc:'Total TTC', tel:'Tél : ', rc:'RC : ', nif:'NIF : ', nis:'NIS : ', art:'ART : ', cur:' DA', sig:'Signature et cachet' },
-  ar: { inv:'فاتورة رقم', date:'التاريخ', des:'البيان', qty:'الكمية', pu:'سعر الوحدة (دون رسم)', tht:'المبلغ خارج الرسم', tva:'الرسم على القيمة المضافة', tim:'حق الطابع', ttc:'المبلغ الإجمالي بالرسم', tel:'الهاتف : ', rc:'السجل التجاري : ', nif:'رقم التعريف الجبائي : ', nis:'رقم التعريف الإحصائي : ', art:'رقم المادة : ', cur:' دج', sig:'التوقيع والختم' }
+  fr: { date:'Date', des:'Désignation', qty:'Qté', pu:'PU HT', tht:'Total HT', tva:'TVA', tim:'Timbre', ttc:'Total TTC', tel:'Tél : ', rc:'RC : ', nif:'NIF : ', nis:'NIS : ', art:'ART : ', cur:' DA', sig:'Signature et cachet' },
+  ar: { date:'التاريخ', des:'البيان', qty:'الكمية', pu:'سعر الوحدة (دون رسم)', tht:'المبلغ خارج الرسم', tva:'الرسم على القيمة المضافة', tim:'حق الطابع', ttc:'المبلغ الإجمالي بالرسم', tel:'الهاتف : ', rc:'السجل التجاري : ', nif:'رقم التعريف الجبائي : ', nis:'رقم التعريف الإحصائي : ', art:'رقم المادة : ', cur:' دج', sig:'التوقيع والختم' }
 };
+Object.freeze(DI.fr); Object.freeze(DI.ar); Object.freeze(DI);
+
+/* Titres : un pour la FACTURE (fac), un pour le BON DE LIVRAISON (bl). Séparés, jamais mélangés. */
+const TITLES = {
+  fr: { fac: 'DEVIS N°',      bl: 'BON DE LIVRAISON N°' },
+  ar: { fac: 'عرض سعر رقم',   bl: 'سند تسليم رقم' }
+};
+Object.freeze(TITLES.fr); Object.freeze(TITLES.ar); Object.freeze(TITLES);
+
 const NL = x => {
   const u = ['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
   const t = ['','','vingt','trente','quarante','cinquante','soixante'];
@@ -972,10 +985,7 @@ P.fv = () => {
   const f = S.factures.find(x => x.id == V.id); if (!f) return P.f();
   const c = cl(f.c), s = S.set, t = T(f), A = f.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
   const M = n => fm(n).replace(' DA', D.cur), N = n => fm(n).replace(' DA', '');
-  
-  if (A) {
-    D.inv = 'عرض سعر رقم';
-  }
+  const TT = TITLES[A ? 'ar' : 'fr'].fac;   /* titre de la FACTURE uniquement */
 
   const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
     : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'DEVIS arrêté à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
@@ -996,7 +1006,7 @@ P.fv = () => {
     ${s.tel || s.email ? `<div>${s.tel ? `${D.tel}<bdi>${esc(s.tel)}</bdi>` : ''}${s.tel && s.email ? ' &nbsp;·&nbsp; ' : ''}${s.email ? `${X.mail}<bdi>${esc(s.email)}</bdi>` : ''}</div>` : ''}
   </div>
   <div class="cadre">
-    <h3>${D.inv} : ${esc(f.num)}</h3>
+    <h3>${TT} : ${esc(f.num)}</h3>
     <div class="cg">
       <div>${I(X.date, dt(f.d))}${I(X.cl, c.name)}${I(X.ad, c.addr)}</div>
       <div>${I(X.code, c.code)}${I(D.tel, c.tel)}</div>
@@ -1032,8 +1042,7 @@ P.fv = () => {
 P.bl = () => {
   const bl = S.livraisons.find(x => x.id == V.id); if (!bl) return P.f();
   const c = cl(bl.c), s = S.set, A = bl.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
-  
-  D.inv = A ? 'سند تسليم رقم' : 'BON DE LIVRAISON N°';
+  const TT = TITLES[A ? 'ar' : 'fr'].bl;    /* titre du BON DE LIVRAISON uniquement */
 
   const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
     : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'DEVIS arrêté à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
@@ -1054,7 +1063,7 @@ P.bl = () => {
     ${s.tel || s.email ? `<div>${s.tel ? `${D.tel}<bdi>${esc(s.tel)}</bdi>` : ''}${s.tel && s.email ? ' &nbsp;·&nbsp; ' : ''}${s.email ? `${X.mail}<bdi>${esc(s.email)}</bdi>` : ''}</div>` : ''}
   </div>
   <div class="cadre">
-    <h3>${D.inv} : ${esc(bl.num)}</h3>
+    <h3>${TT} : ${esc(bl.num)}</h3>
     <div class="cg">
       <div>${I(X.date, dt(bl.d))}${I(X.cl, c.name)}${I(X.ad, c.addr)}</div>
       <div>${I(X.code, c.code)}${I(D.tel, c.tel)}</div>
