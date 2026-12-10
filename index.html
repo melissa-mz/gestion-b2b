@@ -549,12 +549,13 @@ async function pushAll() {
       chunk.forEach(x => x.syncedAt = Date.now());
     }
   }
+  /* Réglages : tout est stocké dans UNE colonne "data" (jsonb) */
   if (!S.set.syncedAt) {
     const { syncedAt, ...rest } = S.set;
-    const row = { ...rest, user_id: userId, u: S.set.u || Date.now() };
+    const row = { user_id: userId, u: S.set.u || Date.now(), data: rest };
     const { error } = await SB.from('settings').upsert(row, { onConflict: 'user_id' });
-    if (!error) S.set.syncedAt = Date.now();
-    else console.warn('push settings', error);
+    if (error) throw new Error('Réglages : ' + error.message);
+    S.set.syncedAt = Date.now();
   }
   if (S.del.length) {
     const dels = S.del.map(id => ({ id, user_id: userId }));
@@ -596,15 +597,12 @@ async function pullAll() {
     meta.lastPull[coll] = maxU;
   }
 
-  const { data: setRows, error: setErr } = await SB.from('settings').select('*').eq('user_id', userId).limit(1);
-  if (!setErr && setRows && setRows[0]) {
-    const r = { ...setRows[0] };
-    delete r.user_id; delete r.synced_at;
-    const rU = Number(r.u) || 0;
-    if (rU > (S.set.u || 0)) {
-      const { u, ...rest } = r;
-      S.set = { ...S.set, ...rest, u, syncedAt: Date.now() };
-    }
+  /* Réglages : lecture depuis la colonne "data" */
+  const { data: setRows, error: setErr } = await SB.from('settings').select('u,data').eq('user_id', userId).limit(1);
+  if (setErr) throw new Error('Réglages : ' + setErr.message);
+  if (setRows && setRows[0] && setRows[0].data) {
+    const rU = Number(setRows[0].u) || 0;
+    if (rU > (S.set.u || 0)) S.set = { ...S.set, ...setRows[0].data, u: rU, syncedAt: Date.now() };
   }
 
   const { data: dels } = await SB.from('deletions').select('id').eq('user_id', userId);
