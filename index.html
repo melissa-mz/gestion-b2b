@@ -455,13 +455,6 @@ function checkLoginState(session) {
     loginScreen.style.display = 'none';
     header.style.display = 'grid';
     main.style.display = 'block';
-
-    const meta = session.user.user_metadata || {};
-    if (meta.company_name && !S.set.name) {
-      S.set.name = meta.company_name;
-      touch(S.set);
-      save();
-    }
   } else {
     loginScreen.style.display = 'flex';
     header.style.display = 'none';
@@ -499,6 +492,10 @@ function initSupabase() {
 }
 
 async function logoutUser() {
+  clearTimeout(SYNC_TIMER);
+  try { await syncAll(); } catch (e) {}
+  const pending = !S.set.syncedAt || COLLS.some(c => S[c].some(x => !x.syncedAt));
+  if (pending && !confirm('Certaines données ne sont pas encore synchronisées. Se déconnecter quand même ?')) return;
   await SB.auth.signOut();
   SESSION = null;
   S = { clients: [], bons: [], factures: [], paiements: [], del: [], set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 }, syncMeta: { lastPull: {} } };
@@ -521,8 +518,13 @@ async function syncAll() {
   SYNCING = true;
   cloudStatus('Sync…');
   try {
-    await pushAll();
+    // 1) on récupère d'abord ce qui est dans le cloud
     await pullAll();
+    // 2) nom d'entreprise par défaut seulement si encore vide
+    const cn = SESSION.user.user_metadata && SESSION.user.user_metadata.company_name;
+    if (cn && !S.set.name) { S.set.name = cn; touch(S.set); await saveL(); }
+    // 3) puis on envoie ce qui est en attente
+    await pushAll();
     cloudStatus('✓ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
     // On ne rafraîchit JAMAIS l'écran des réglages pour ne pas perdre le focus
     if (['hist','c','b','f','fv'].includes(V.p)) { try { R(); } catch (e) {} }
@@ -889,7 +891,7 @@ P.fv = () => {
     <tbody>${f.l.map(l => `<tr><td>${esc(l.r || '')}</td><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+f.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
     <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
   </table></div>
-    <div class="ft">
+  <div class="ft">
     <div>
       <div><span class="pill">${f.l.length}${X.n}</span><span class="pill">${X.par}</span></div>
       <table class="tx"><tr><th>${X.tx}</th><th>${X.base}</th></tr><tr><td>${N(+f.tva)}</td><td>${N(t.ht)}</td></tr></table>
@@ -965,30 +967,40 @@ function zoom(i) {
 /* ================= RÉGLAGES ================= */
 const SF = [['name', "Nom de l'entreprise"], ['capital', 'Capital social'], ['act', 'Activité'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['ai', 'A.I n°'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['rib', 'N° de RIB'], ['email', 'Email'], ['addr', 'Adresse']];
 
-P.s = () => `<h2>Réglages</h2>
+let SE = false;
+P.s = () => {
+  const filled = SF.some(([k]) => k !== 'name' && S.set[k]);
+  const edit = SE || !filled;
+  return `<h2>Réglages</h2>
 
 <div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4>
 ${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
-<p class="m" style="font-size:.85em">La synchronisation est automatique et en temps réel.</p>` : `<p class="m">Non connecté.</p>`}
+<p class="m" style="font-size:.85em">La synchronisation est automatique.</p>` : `<p class="m">Non connecté.</p>`}
 </div>
 
-<div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des devis)</h4><div class="g">` +
-  SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}"></div>`).join('') +
-  `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}"></div></div>
-<button class="btn" style="margin-top:20px;" onclick="saveSettings()">Enregistrer les informations</button>
-</div>
+<div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des devis)</h4>` +
+(edit
+  ? `<div class="g">` + SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}"></div>`).join('') +
+    `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}"></div></div>
+<button class="btn" style="margin-top:20px;" onclick="saveSettings()">Enregistrer</button>${filled ? `<button class="btn s" onclick="SE=false;R()">Annuler</button>` : ''}`
+  : `<div class="g">` + SF.map(([k, l]) => `<div><label>${l}</label><div><b>${esc(S.set[k] || '—')}</b></div></div>`).join('') +
+    `<div><label>TVA par défaut (%)</label><div><b>${esc(S.set.tva)}</b></div></div></div>
+<button class="btn" style="margin-top:20px;" onclick="SE=true;R()">Modifier</button>`) +
+`</div>
 
 <div class="card"><h4 style="margin-top:0">Fichier de sauvegarde automatique (PC)</h4><p class="m">Sauvegarde secondaire sur votre disque. La synchronisation cloud est la principale.</p>
 ${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><button class="btn s" onclick="fileSync(1)">Reconnecter</button>` : '<p class="m">Chrome/Edge requis.</p>'}</div>
 
 <div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
 <button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>`;
+};
 function saveSettings() {
   SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
   S.set.tva = +$('#s_tva').value || 0;
   touch(S.set);
-  save(); // Sauvegarde locale + déclenche la synchro cloud
-  alert('Informations enregistrées avec succès !');
+  save();
+  SE = false;
+  R();
 }
 
 function forceSync() {
