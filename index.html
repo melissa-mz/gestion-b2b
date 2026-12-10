@@ -256,7 +256,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
     <button id="logout-btn-nav" style="display:none;" onclick="logoutUser()">Déconnexion</button>
   </nav>
   <span id="sy" class="m" style="display:inline-flex;gap:8px;justify-content:flex-end;align-items:center">
-    <span id="ver" style="opacity:.55;font-size:.9em">v13</span>
+    <span id="ver" style="opacity:.55;font-size:.9em">v14</span>
     <span id="fy"></span>
     <span id="cy" style="font-size:0.9em; opacity:0.8;"></span>
   </span>
@@ -269,7 +269,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
    CONFIGURATION
    ================================================================ */
 const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< COLLE TA CLÉ COMPLÈTE sb_publishable_... ICI
+const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< ⚠️ COLLE TA CLÉ COMPLÈTE ICI (ex: 'sb_publishable_...') ⚠️
 
 const db = window.Dexie ? new Dexie('gestion_b2b') : { kv: {
   get: async k => { const t = localStorage.getItem('kv_' + k); return t ? JSON.parse(t) : undefined; },
@@ -417,7 +417,7 @@ function toggleMode(e) {
 }
 
 async function handleLogin() {
-  if (!SB) return alert("Erreur de configuration Supabase.");
+  if (!SB) return alert("Erreur de configuration Supabase (clé API manquante).");
   const email = document.getElementById('login-email').value.trim();
   const pwd = document.getElementById('login-pwd').value;
   if (!email || !pwd) return alert("Remplissez l'email et le mot de passe.");
@@ -474,7 +474,7 @@ function checkLoginState(session) {
 }
 
 function initSupabase() {
-  if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === '') {
     checkLoginState(null);
     return;
   }
@@ -838,6 +838,8 @@ function saveB(gen) {
       }
     }
   } else {
+    // 👇 Si aucun bon, on repart à 1
+    if (S.bons.length === 0) S.set.nb = 1;
     d.num = 'BC-' + d.d.slice(0, 4) + '-' + pad(S.set.nb++);
     S.set.u = Date.now();
     b = d;
@@ -866,6 +868,9 @@ function genF(id) {
     return nav('fv', b.f);
   }
   
+  // 👇 C'EST LA LIGNE MAGIQUE : Si aucune facture, on repart à 1 👇
+  if (S.factures.length === 0) S.set.nf = 1;
+
   const f = { id: uid(), num: 'FA-' + b.d.slice(0, 4) + '-' + pad(S.set.nf++), b: b.id, c: b.c, d: b.d, l: JSON.parse(JSON.stringify(b.l)), tva: b.tva, t: b.t, scans: [] };
   S.set.u = Date.now();
   S.factures.push(touch(f));
@@ -876,6 +881,7 @@ function genF(id) {
 function dupB() {
   const b = JSON.parse(JSON.stringify(V.d));
   b.id = uid();
+  if (S.bons.length === 0) S.set.nb = 1;
   b.num = 'BC-' + today().slice(0, 4) + '-' + pad(S.set.nb++);
   b.d = today();
   b.f = null;
@@ -1100,6 +1106,9 @@ function setL(l) {
 }
 function togP() { const f = FV(); f.paid = !f.paid; f.pdate = f.paid ? today() : ''; touch(f); save(); R(); }
 function dupF() {
+  // 👇 C'EST LA LIGNE MAGIQUE : Si aucune facture, on repart à 1 👇
+  if (S.factures.length === 0) S.set.nf = 1;
+
   const o = FV(), f = JSON.parse(JSON.stringify(o));
   f.id = uid();
   f.num = 'FA-' + today().slice(0, 4) + '-' + pad(S.set.nf++);
