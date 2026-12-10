@@ -785,8 +785,25 @@ function saveB(gen) {
   if (!d.l.length) return alert('Au moins un produit.');
   let b = S.bons.find(x => x.id == d.id);
   if (b) {
-    if (b.f && !confirm('Bon déjà facturé : la facture ne sera pas modifiée. Continuer ?')) return;
+    // Suppression de la sécurité : on met à jour la facture et le BL automatiquement
     Object.assign(b, d);
+    if (b.f) {
+      const f = S.factures.find(x => x.id == b.f);
+      if (f) {
+        f.d = b.d;
+        f.l = JSON.parse(JSON.stringify(b.l));
+        f.tva = b.tva;
+        f.t = b.t;
+        touch(f);
+        
+        const bl = S.livraisons.find(x => x.f == f.id);
+        if (bl) {
+          bl.d = b.d;
+          bl.l = JSON.parse(JSON.stringify(b.l));
+          touch(bl);
+        }
+      }
+    }
   } else {
     d.num = 'BC-' + d.d.slice(0, 4) + '-' + pad(S.set.nb++);
     S.set.u = Date.now();
@@ -798,11 +815,26 @@ function saveB(gen) {
 }
 function genF(id) {
   const b = S.bons.find(x => x.id == id);
-  if (b.f && S.factures.some(f => f.id == b.f)) return nav('fv', b.f);
+  if (b.f && S.factures.some(f => f.id == b.f)) {
+    // Si la facture existe déjà, on la met à jour avant d'y aller
+    const f = S.factures.find(x => x.id == b.f);
+    f.d = b.d;
+    f.l = JSON.parse(JSON.stringify(b.l));
+    f.tva = b.tva;
+    f.t = b.t;
+    touch(f);
+    
+    const bl = S.livraisons.find(x => x.f == f.id);
+    if (bl) {
+      bl.d = b.d;
+      bl.l = JSON.parse(JSON.stringify(b.l));
+      touch(bl);
+    }
+    save();
+    return nav('fv', b.f);
+  }
   
-  // CORRECTION ICI : on prend la date du bon (b.d) au lieu de today()
   const f = { id: uid(), num: 'FA-' + b.d.slice(0, 4) + '-' + pad(S.set.nf++), b: b.id, c: b.c, d: b.d, l: JSON.parse(JSON.stringify(b.l)), tva: b.tva, t: b.t, scans: [] };
-  
   S.set.u = Date.now();
   S.factures.push(touch(f));
   b.f = f.id;
@@ -862,11 +894,16 @@ function genBL(fid) {
   const f = S.factures.find(x => x.id == fid);
   if (!f) return;
   const existing = S.livraisons.find(x => x.f == fid);
-  if (existing) return nav('bl', existing.id);
+  if (existing) {
+    // Mise à jour automatique du BL
+    existing.d = f.d;
+    existing.l = JSON.parse(JSON.stringify(f.l));
+    touch(existing);
+    save();
+    return nav('bl', existing.id);
+  }
   
-  // CORRECTION ICI : on prend la date de la facture (f.d) au lieu de today()
   const bl = { id: uid(), num: 'BL-' + f.d.slice(0,4) + '-' + pad(S.set.nf++), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)) };
-  
   S.set.u = Date.now();
   S.livraisons.push(touch(bl));
   save();
