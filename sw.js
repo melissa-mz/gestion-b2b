@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oraklick-v9';
+const CACHE_NAME = 'oraklick-v11';
 const ASSETS = ['./', './index.html', './logob2b.jpg', './manifest.json'];
 
 self.addEventListener('install', e => {
