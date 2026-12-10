@@ -1303,4 +1303,37 @@ function addSig(inp) {
 }
 function delSig() { S.set.sig = ''; touch(S.set); save(); R(); }
 </script>
+  <script>
+/* ===== TITRE DU DOCUMENT : DEVIS ou FACTURE (au choix, par document) ===== */
+const _fvBase = P.fv;
+
+P.fv = () => {
+  let h = _fvBase();
+  const f = S.factures.find(x => x.id == V.id);
+  if (!f) return h;
+  const fac = (S.set.titres || {})[f.id] === 'facture';
+
+  const choix = `<div style="margin-top:6px"><span class="m">Titre du document :</span>
+      <button class="btn ${fac ? 's' : ''}" onclick="setTitre('devis')">Devis</button>
+      <button class="btn ${fac ? '' : 's'}" onclick="setTitre('facture')">Facture</button></div>`;
+
+  /* la ligne apparaît juste sous « Avec / Sans » */
+  h = h.replace(/(onclick="setSig\(false\)">Sans<\/button><\/div>)/, m => m + choix);
+
+  if (fac) {
+    h = h.replace('<h2>Devis ', '<h2>Facture ')
+         .replace('<h3>DEVIS N° :', '<h3>FACTURE N° :')
+         .replace('<h3>عرض سعر رقم :', '<h3>فاتورة رقم :')
+         .replace('DEVIS arrêté à la somme de :', 'FACTURE arrêtée à la somme de :');
+  }
+  return h;
+};
+
+function setTitre(t) {
+  const n = { ...(S.set.titres || {}) };
+  if (t == 'facture') n[V.id] = 'facture'; else delete n[V.id];
+  S.set.titres = n;
+  touch(S.set); save(); R();
+}
+</script>
 </body></html>
