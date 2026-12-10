@@ -1308,7 +1308,7 @@ function addSig(inp) {
 }
 function delSig() { S.set.sig = ''; touch(S.set); save(); R(); }
 </script>
-  <script>
+   <script>
 /* ===== TITRE DU DOCUMENT : DEVIS ou FACTURE (au choix, par document) ===== */
 const _fvBase = P.fv;
 
@@ -1330,6 +1330,10 @@ P.fv = () => {
          .replace('<h3>عرض سعر رقم :', '<h3>فاتورة رقم :')
          .replace('DEVIS arrêté à la somme de :', 'FACTURE arrêtée à la somme de :');
   }
+
+  // 👇 C'EST LA LIGNE AJOUTÉE : Elle supprime "FA-" de l'affichage 👇
+  h = h.replace(/FA-/g, '');
+
   return h;
 };
 
