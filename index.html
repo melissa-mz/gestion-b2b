@@ -934,7 +934,7 @@ function genBL(fid) {
     return nav('bl', existing.id);
   }
   
-  const bl = { id: uid(), num: 'BL-' + f.d.slice(0,4) + '-' + pad(S.set.nf++), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)) };
+  const bl = { id: uid(), num: 'BL-' + f.d.slice(0,4) + '-' + pad(S.set.nf++), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)), tva: f.tva, t: f.t };
   S.set.u = Date.now();
   S.livraisons.push(touch(bl));
   save();
@@ -1035,7 +1035,8 @@ P.fv = () => {
 
 P.bl = () => {
   const bl = S.livraisons.find(x => x.id == V.id); if (!bl) return P.f();
-  const c = cl(bl.c), s = S.set, A = bl.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
+  const c = cl(bl.c), s = S.set, t = T(bl), A = bl.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
+  const M = n => fm(n).replace(' DA', D.cur), N = n => fm(n).replace(' DA', '');
   const TT = TITLES[A ? 'ar' : 'fr'].bl;
 
   const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
@@ -1066,14 +1067,25 @@ P.bl = () => {
   </div>
   <div style="margin:10px 0 0;font-size:.8em">1/1</div>
     <div class="ov-x"><table class="dv">
-    <colgroup><col style="width:60%"><col style="width:20%"><col style="width:20%"></colgroup>
-    <thead><tr><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th></tr></thead>
+    <colgroup><col style="width:46%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
+    <thead><tr><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th><th>${X.pu}</th><th>${D.tva}</th><th>${X.tht}</th></tr></thead>
     <tbody>
-      ${bl.l.map(l => `<tr><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td></tr>`).join('')}
-      <tr class="fill"><td></td><td></td><td></td></tr>
+      ${bl.l.map(l => `<tr><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+bl.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
+      <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
     </tbody>
   </table></div>
-  
+  <div class="ft">
+    <div>
+      <div><span class="pill">${bl.l.length}${X.n}</span><span class="pill">${X.par}</span></div>
+      <table class="tx"><tr><th>${X.tx}</th><th>${X.base}</th><th>${X.mt}</th></tr><tr><td>${N(+bl.tva)}</td><td>${N(t.ht)}</td><td>${N(t.v)}</td></tr></table>
+    </div>
+    <div class="tot">
+      <div><span>${D.tht}</span><bdi>${M(t.ht)}</bdi></div>
+      <div><span>${D.tva}</span><bdi>${M(t.v)}</bdi></div>
+      ${t.t ? `<div><span>${D.tim}</span><bdi>${M(t.t)}</bdi></div>` : ''}
+      <div><span>${X.net}</span><bdi>${M(t.ttc)}</bdi></div>
+    </div>
+  </div>
   <div class="sig-wrap">
     <div class="sig-label">${D.sig}</div>
     <div class="sign"></div>
