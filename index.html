@@ -191,12 +191,13 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
   .data-table th, .data-table td { padding: 10px 12px; }
 }
 
-@page{size:A4;margin:12mm}
+/* ===== IMPRESSION : marge de page à 0 => le navigateur n'affiche plus date, titre, lien ===== */
+@page{size:A4;margin:0}
 @media print{
+  html,body{margin:0;padding:0;background:#fff}
   header,.np,#warn,#err,#login-screen{display:none!important}
-  body{background:#fff}
-  main{padding:0;max-width:none}
-  .sheet{border:0;margin:0;padding:0;box-shadow:none;border-radius:0}
+  main{padding:0;margin:0;max-width:none}
+  .sheet{border:0;margin:0;padding:12mm;box-shadow:none;border-radius:0}
   .sheet .dv tr.fill td{height:200px}
 }
 </style>
@@ -270,6 +271,13 @@ let SB = null, SESSION = null;
 setTimeout(() => {
   const ml = document.getElementById('main-logo'); if (ml) ml.src = LOGO_SMALL;
 }, 100);
+
+/* ================================================================
+   IMPRESSION : on vide le titre pendant l'impression (sécurité en plus)
+   ================================================================ */
+let _t = document.title;
+addEventListener('beforeprint', () => { _t = document.title; document.title = ' '; });
+addEventListener('afterprint', () => { document.title = _t; });
 
 /* ================================================================
    ÉTAT GLOBAL
@@ -982,8 +990,6 @@ function saveSettings() {
   save(); // Sauvegarde locale + déclenche la synchro cloud
   alert('Informations enregistrées avec succès !');
 }
-
-// (Optionnel) Tu peux supprimer la fonction forceSync() si tu veux, elle ne sert plus.
 
 function forceSync() {
   if (SESSION && navigator.onLine) {
