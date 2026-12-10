@@ -982,10 +982,7 @@ ${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
   : `<div class="g">` + SF.map(([k, l]) => `<div><label>${l}</label><div><b>${esc(S.set[k] || '—')}</b></div></div>`).join('') +
     `<div><label>TVA par défaut (%)</label><div><b>${esc(S.set.tva)}</b></div></div></div>
 <button class="btn" style="margin-top:20px;" onclick="SE=true;R()">Modifier</button>`) +
-`</div>
-
-<div class="card"><h4 style="margin-top:0">Fichier de sauvegarde automatique (PC)</h4><p class="m">Sauvegarde secondaire sur votre disque. La synchronisation cloud est la principale.</p>
-${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><button class="btn s" onclick="fileSync(1)">Reconnecter</button>` : '<p class="m">Chrome/Edge requis.</p>'}</div>`;
+`</div>`;
 };
 function saveSettings() {
   SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
