@@ -889,10 +889,10 @@ P.fv = () => {
     <tbody>${f.l.map(l => `<tr><td>${esc(l.r || '')}</td><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+f.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
     <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
   </table></div>
-  <div class="ft">
+    <div class="ft">
     <div>
       <div><span class="pill">${f.l.length}${X.n}</span><span class="pill">${X.par}</span></div>
-      <table class="tx"><tr><th>${X.tx}</th><th>${X.base}</th><th>${X.mt}</th></tr><tr><td>${N(+f.tva)}</td><td>${N(t.ht)}</td><td>${N(t.v)}</td></tr></table>
+      <table class="tx"><tr><th>${X.tx}</th><th>${X.base}</th></tr><tr><td>${N(+f.tva)}</td><td>${N(t.ht)}</td></tr></table>
     </div>
     <div class="tot">
       <div><span>${D.tht}</span><bdi>${M(t.ht)}</bdi></div>
