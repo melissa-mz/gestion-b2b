@@ -904,10 +904,7 @@ P.fv = () => {
     <div class="sig-label">${D.sig}</div>
     <div class="sign"></div>
   </div>
-</div>
-<div class="np card"><h4 style="margin-top:0">Statut du Devis</h4><div>${f.paid ? 'Validé' + (f.pdate ? ' le ' + dt(f.pdate) : '') : 'En attente de validation'}</div><button class="btn" onclick="togP()">${f.paid ? 'Marquer comme en attente' : 'Marquer comme validé'}</button></div>
-<div class="np card"><h4 style="margin-top:0">Documents signés et cachetés</h4><div class="th">${(f.scans || []).map((x, i) => x.startsWith('data:image') ? `<img src="${x}" onclick="zoom(${i})" alt="Scan ${i + 1}">` : `<a class="btn s" href="${x}" download="scan-${i + 1}.pdf">PDF ${i + 1}</a>`).join('') || '<span class="m">Aucun document joint.</span>'}</div>
-<label>Ajouter une photo ou un scan</label><input type="file" accept="image/*,application/pdf" multiple onchange="addS(this)">${(f.scans || []).length ? `<button class="btn d" onclick="clrS()">Retirer les documents</button>` : ''}</div>`;
+</div>`;
 };
 
 const FV = () => S.factures.find(x => x.id == V.id);
