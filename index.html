@@ -985,10 +985,7 @@ ${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
 `</div>
 
 <div class="card"><h4 style="margin-top:0">Fichier de sauvegarde automatique (PC)</h4><p class="m">Sauvegarde secondaire sur votre disque. La synchronisation cloud est la principale.</p>
-${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><button class="btn s" onclick="fileSync(1)">Reconnecter</button>` : '<p class="m">Chrome/Edge requis.</p>'}</div>
-
-<div class="card"><h4 style="margin-top:0">Export / Import .json (secours)</h4>
-<button class="btn" onclick="exp()">Exporter</button><label>Importer</label><input type="file" accept=".json,application/json,text/plain" onchange="imp(this)"></div>`;
+${hasFS ? `<button class="btn" onclick="pickF()">Choisir le fichier</button><button class="btn s" onclick="fileSync(1)">Reconnecter</button>` : '<p class="m">Chrome/Edge requis.</p>'}</div>`;
 };
 function saveSettings() {
   SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
