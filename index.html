@@ -626,8 +626,7 @@ function R() {
   const selEnd = active && active.selectionEnd ? active.selectionEnd : null;
 
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p == TAB[V.p]));
-  const view = P[V.p] || P.hist;
-  $('#app').innerHTML = view();
+  $('#app').innerHTML = P[V.p]();
   
   if (V.p == 'bf') tt();
   if (V.p == 'hist') hu();
@@ -702,10 +701,12 @@ function delAll(cid) {
   const client = S.clients.find(c => c.id == cid);
   if (!client) return;
 
+  // 1. Supprimer les bons
   const bons = S.bons.filter(b => b.c == cid);
   bons.forEach(b => S.del.push(b.id));
   S.bons = S.bons.filter(b => b.c != cid);
 
+  // 2. Supprimer les factures et leurs paiements
   const factures = S.factures.filter(f => f.c == cid);
   factures.forEach(f => {
     S.del.push(f.id);
@@ -715,10 +716,12 @@ function delAll(cid) {
   const fIds = factures.map(f => f.id);
   S.paiements = S.paiements.filter(p => !fIds.includes(p.f));
 
+  // 3. Supprimer les bons de livraison
   const livraisons = S.livraisons.filter(bl => bl.c == cid);
   livraisons.forEach(bl => S.del.push(bl.id));
   S.livraisons = S.livraisons.filter(bl => bl.c != cid);
 
+  // 4. Supprimer le client
   S.del.push(cid);
   S.clients = S.clients.filter(c => c.id != cid);
 
@@ -910,8 +913,8 @@ P.f = () => `<h2>Factures & Livraisons</h2>
         return `<tr>
           <td><b>${esc(cl(f.c).name)}</b></td>
           <td class="center">${b ? `<button class="btn view-btn" onclick="nav('bf','${b.id}')">Voir bon</button>` : '<span class="m">-</span>'}</td>
-          <td class="center"><button class="btn view-btn" onclick="nav('fv','${f.id}')" style="margin-right:4px">Facture</button></td>
-          <td class="center">${bl ? `<button class="btn view-btn" onclick="nav('bl','${bl.id}')">BL</button>` : `<button class="btn view-btn" onclick="genBL('${f.id}')">Générer BL</button>`}</td>
+          <td class="center"><button class="btn view-btn" onclick="nav('fv','${f.id}')">Voir facture</button></td>
+          <td class="center">${bl ? `<button class="btn view-btn" onclick="nav('bl','${bl.id}')">Voir BL</button>` : `<button class="btn view-btn" onclick="genBL('${f.id}')">Générer BL</button>`}</td>
           <td class="right"><b>${fm(T(f).ttc)}</b></td>
           <td class="center">${badge(f)}</td>
         </tr>`;
@@ -990,4 +993,304 @@ P.fv = () => {
     <div>${s.rc ? `<b>${D.rc}</b><bdi>${esc(s.rc)}</bdi>` : ''}${s.rc && s.ai ? ' &nbsp;·&nbsp; ' : ''}${s.ai ? `<b>${X.ai}</b><bdi>${esc(s.ai)}</bdi>` : ''}</div>
     <div>${s.nis ? `<b>${D.nis}</b><bdi>${esc(s.nis)}</bdi>` : ''}${s.nis && s.nif ? ' &nbsp;·&nbsp; ' : ''}${s.nif ? `<b>${D.nif}</b><bdi>${esc(s.nif)}</bdi>` : ''}${s.art ? ` &nbsp;·&nbsp; <b>${D.art}</b><bdi>${esc(s.art)}</bdi>` : ''}</div>
     ${s.rib ? `<div><b>${X.rib}</b><bdi>${esc(s.rib)}</bdi></div>` : ''}
-    ${s.tel || s.email ? `<div>${s.tel ? `${D.tel
+    ${s.tel || s.email ? `<div>${s.tel ? `${D.tel}<bdi>${esc(s.tel)}</bdi>` : ''}${s.tel && s.email ? ' &nbsp;·&nbsp; ' : ''}${s.email ? `${X.mail}<bdi>${esc(s.email)}</bdi>` : ''}</div>` : ''}
+  </div>
+  <div class="cadre">
+    <h3>${D.inv} : ${esc(f.num)}</h3>
+    <div class="cg">
+      <div>${I(X.date, dt(f.d))}${I(X.cl, c.name)}${I(X.ad, c.addr)}</div>
+      <div>${I(X.code, c.code)}${I(D.tel, c.tel)}</div>
+      <div>${I(X.reg, c.rc)}${I(X.mf, c.nif)}${I(X.art, c.art)}</div>
+    </div>
+  </div>
+  <div style="margin:10px 0 0;font-size:.8em">1/1</div>
+    <div class="ov-x"><table class="dv">
+    <colgroup><col style="width:46%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
+    <thead><tr><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th><th>${X.pu}</th><th>${D.tva}</th><th>${X.tht}</th></tr></thead>
+    <tbody>${f.l.map(l => `<tr><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+f.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
+    <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+  </table></div>
+  <div class="ft">
+    <div>
+      <div><span class="pill">${f.l.length}${X.n}</span></div>
+    </div>
+    <div class="tot">
+      <div><span>${D.tht}</span><bdi>${M(t.ht)}</bdi></div>
+      <div><span>${D.tva}</span><bdi>${M(t.v)}</bdi></div>
+      ${t.t ? `<div><span>${D.tim}</span><bdi>${M(t.t)}</bdi></div>` : ''}
+      <div><span>${X.net}</span><bdi>${M(t.ttc)}</bdi></div>
+    </div>
+  </div>
+  ${A ? '' : `<div class="arr"><b>${X.arr}</b><div style="margin-top:4px"><bdi>${esc(NL(t.ttc))}</bdi> DA</div></div>`}
+  <div class="sig-wrap">
+    <div class="sig-label">${D.sig}</div>
+    <div class="sign"></div>
+  </div>
+</div>`;
+};
+
+P.bl = () => {
+  const bl = S.livraisons.find(x => x.id == V.id); if (!bl) return P.f();
+  const c = cl(bl.c), s = S.set, A = bl.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
+  
+  D.inv = A ? 'سند تسليم رقم' : 'BON DE LIVRAISON N°';
+
+  const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
+    : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'DEVIS arrêté à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
+  
+  const I = (a, k) => k ? `<div>${a}<bdi>${esc(k)}</bdi></div>` : '';
+  
+  return `<div class="np"><h2>Bon de livraison ${esc(bl.num)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delBL()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
+<div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
+  <div class="sheet-logo"><img src="logob2b.jpg" alt="Logo"></div>
+  <div class="ent" style="margin-top:20px;">
+    <div class="nm">${esc(s.name || 'Mon entreprise')}</div>
+    ${s.capital ? `<div><b>${X.cap}</b><bdi>${esc(s.capital)}</bdi></div>` : ''}
+    ${s.act ? `<div><b>${X.act}</b><bdi>${esc(s.act)}</bdi></div>` : ''}
+    ${s.addr ? `<div><bdi>${esc(s.addr)}</bdi></div>` : ''}
+    <div>${s.rc ? `<b>${D.rc}</b><bdi>${esc(s.rc)}</bdi>` : ''}${s.rc && s.ai ? ' &nbsp;·&nbsp; ' : ''}${s.ai ? `<b>${X.ai}</b><bdi>${esc(s.ai)}</bdi>` : ''}</div>
+    <div>${s.nis ? `<b>${D.nis}</b><bdi>${esc(s.nis)}</bdi>` : ''}${s.nis && s.nif ? ' &nbsp;·&nbsp; ' : ''}${s.nif ? `<b>${D.nif}</b><bdi>${esc(s.nif)}</bdi>` : ''}${s.art ? ` &nbsp;·&nbsp; <b>${D.art}</b><bdi>${esc(s.art)}</bdi>` : ''}</div>
+    ${s.rib ? `<div><b>${X.rib}</b><bdi>${esc(s.rib)}</bdi></div>` : ''}
+    ${s.tel || s.email ? `<div>${s.tel ? `${D.tel}<bdi>${esc(s.tel)}</bdi>` : ''}${s.tel && s.email ? ' &nbsp;·&nbsp; ' : ''}${s.email ? `${X.mail}<bdi>${esc(s.email)}</bdi>` : ''}</div>` : ''}
+  </div>
+  <div class="cadre">
+    <h3>${D.inv} : ${esc(bl.num)}</h3>
+    <div class="cg">
+      <div>${I(X.date, dt(bl.d))}${I(X.cl, c.name)}${I(X.ad, c.addr)}</div>
+      <div>${I(X.code, c.code)}${I(D.tel, c.tel)}</div>
+      <div>${I(X.reg, c.rc)}${I(X.mf, c.nif)}${I(X.art, c.art)}</div>
+    </div>
+  </div>
+  <div style="margin:10px 0 0;font-size:.8em">1/1</div>
+    <div class="ov-x"><table class="dv">
+    <colgroup><col style="width:60%"><col style="width:20%"><col style="width:20%"></colgroup>
+    <thead><tr><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th></tr></thead>
+    <tbody>
+      ${bl.l.map(l => `<tr><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td></tr>`).join('')}
+      <tr class="fill"><td></td><td></td><td></td></tr>
+    </tbody>
+  </table></div>
+  
+  <div class="sig-wrap">
+    <div class="sig-label">${D.sig}</div>
+    <div class="sign"></div>
+  </div>
+</div>`;
+};
+
+const FV = () => S.factures.find(x => x.id == V.id);
+function setL(l) { 
+  if (V.p == 'fv') { const f = FV(); f.lang = l; touch(f); save(); R(); }
+  if (V.p == 'bl') { const bl = S.livraisons.find(x => x.id == V.id); bl.lang = l; touch(bl); save(); R(); }
+}
+function togP() { const f = FV(); f.paid = !f.paid; f.pdate = f.paid ? today() : ''; touch(f); save(); R(); }
+function dupF() {
+  const o = FV(), f = JSON.parse(JSON.stringify(o));
+  f.id = uid();
+  f.num = 'FA-' + today().slice(0, 4) + '-' + pad(S.set.nf++);
+  f.d = today(); f.b = null; f.scans = [];
+  S.set.u = Date.now();
+  S.factures.push(touch(f));
+  save();
+  nav('fv', f.id);
+}
+function delF() {
+  if (!confirm('Supprimer cette facture et son BL associé ?')) return;
+  const id = V.id;
+  S.paiements.filter(p => p.f == id).forEach(p => S.del.push(p.id));
+  S.paiements = S.paiements.filter(p => p.f != id);
+  S.bons.forEach(b => { if (b.f == id) { b.f = null; touch(b); } });
+  S.factures = S.factures.filter(f => f.id != id);
+  S.livraisons.filter(bl => bl.f == id).forEach(bl => S.del.push(bl.id));
+  S.livraisons = S.livraisons.filter(bl => bl.f != id);
+  S.del.push(id);
+  save();
+  nav('f');
+}
+const rd = file => new Promise(r => {
+  const fr = new FileReader();
+  fr.onload = () => {
+    if (!file.type.startsWith('image/')) return r(fr.result);
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = im.width * k; c.height = im.height * k;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      r(c.toDataURL('image/jpeg', .8));
+    };
+    im.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+});
+async function addS(i) {
+  const f = FV();
+  for (const x of i.files) f.scans.push(await rd(x));
+  touch(f); save(); R();
+}
+function clrS() { if (!confirm('Retirer tous les documents ?')) return; const f = FV(); f.scans = []; touch(f); save(); R(); }
+function zoom(i) { 
+  const ovImg = document.querySelector('#ov img');
+  if (ovImg && FV().scans) ovImg.src = FV().scans[i]; 
+  const ov = document.getElementById('ov');
+  if (ov) ov.style.display = 'flex'; 
+}
+
+/* ================= RÉGLAGES ================= */
+const SF = [['name', "Nom de l'entreprise"], ['capital', 'Capital social'], ['act', 'Activité'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['ai', 'A.I n°'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['rib', 'N° de RIB'], ['email', 'Email'], ['addr', 'Adresse']];
+
+let SE = false;
+P.s = () => {
+  const filled = SF.some(([k]) => k !== 'name' && S.set[k]);
+  const edit = SE || !filled;
+  return `<h2>Réglages</h2>
+
+<div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4>
+${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
+<p class="m" style="font-size:.85em">La synchronisation est automatique.</p>` : `<p class="m">Non connecté.</p>`}
+</div>
+
+<div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des devis)</h4>` +
+(edit
+  ? `<div class="g">` + SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}"></div>`).join('') +
+    `<div><label>TVA par défaut (%)</label><input id="s_tva" type="number" value="${S.set.tva}"></div></div>
+<button class="btn" style="margin-top:20px;" onclick="saveSettings()">Enregistrer</button>${filled ? `<button class="btn s" onclick="SE=false;R()">Annuler</button>` : ''}`
+  : `<div class="g">` + SF.map(([k, l]) => `<div><label>${l}</label><div><b>${esc(S.set[k] || '—')}</b></div></div>`).join('') +
+    `<div><label>TVA par défaut (%)</label><div><b>${esc(S.set.tva)}</b></div></div></div>
+<button class="btn" style="margin-top:20px;" onclick="SE=true;R()">Modifier</button>`) +
+`</div>`;
+};
+function saveSettings() {
+  SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
+  S.set.tva = +$('#s_tva').value || 0;
+  touch(S.set);
+  save();
+  SE = false;
+  R();
+}
+
+function forceSync() {
+  if (SESSION && navigator.onLine) {
+    clearTimeout(SYNC_TIMER);
+    syncAll();
+  }
+}
+
+async function exp() {
+  const j = JSON.stringify(S), n = 'gestion-b2b-' + today() + '.json';
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
+    const f = new File([j], n, { type: 'text/plain' });
+    if (navigator.canShare({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: n }); return; } catch (e) { if (e.name == 'AbortError') return; }
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([j], { type: 'application/json' }));
+  a.download = n;
+  a.click();
+}
+function merge(d) {
+  S.del = [...new Set([...S.del, ...(d.del || [])])];
+  ['clients','bons','factures','livraisons','paiements'].forEach(k => {
+    const m = new Map(S[k].map(x => [x.id, x]));
+    (d[k] || []).forEach(x => { const o = m.get(x.id); if (!o || (x.u || 0) > (o.u || 0)) m.set(x.id, x); });
+    S[k] = [...m.values()].filter(x => !S.del.includes(x.id));
+  });
+  if (d.set) {
+    const nb = Math.max(S.set.nb, d.set.nb || 1), nf = Math.max(S.set.nf, d.set.nf || 1);
+    if ((d.set.u || 0) > (S.set.u || 0)) S.set = { ...S.set, ...d.set };
+    S.set.nb = nb; S.set.nf = nf;
+  }
+}
+function imp(inp) {
+  const f = inp.files[0]; if (!f) return;
+  f.text().then(t => {
+    try {
+      merge(JSON.parse(t));
+      save();
+      alert('Import terminé.');
+      nav('hist');
+    } catch (e) { alert('Fichier invalide.'); }
+  });
+}
+
+/* ================================================================
+   INITIALISATION
+   ================================================================ */
+(async function initApp() {
+  try { await migrateOldIdb(); } catch (e) {}
+  try {
+    const d = await load();
+    if (d) {
+      S = {
+        ...S, ...d,
+        set: { ...S.set, ...(d.set || {}) },
+        syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, livraisons: 0, paiements: 0, ...((d.syncMeta || {}).lastPull || {}) } }
+      };
+    }
+  } catch (e) { console.error(e); }
+  try { R(); } catch (e) { console.error(e); }
+  initSupabase();
+  try { const h = await kv('r', 'h'); if (h) { FH = h; fileSync(0); } } catch (e) {}
+  try { navigator.storage.persist(); } catch (e) {}
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+ <script>
+/* ===== CACHET ET SIGNATURE ===== */
+const _fv = P.fv, _ps = P.s, _bl = P.bl;
+
+P.fv = () => {
+  const avec = !(S.set.noSig || {})[V.id];
+  const img = avec && S.set.sig ? `<img src="${esc(S.set.sig)}" alt="Cachet et signature" style="max-width:100%;max-height:100%">` : '';
+  return _fv()
+    .replace('العربية</button>', () => `العربية</button>
+      <div style="margin-top:6px"><span class="m">Cachet et signature :</span>
+      <button class="btn ${avec ? '' : 's'}" onclick="setSig(true)">Avec</button>
+      <button class="btn ${avec ? 's' : ''}" onclick="setSig(false)">Sans</button></div>`)
+    .replace('<div class="sign"></div>', () => `<div class="sign">${img}</div>`);
+};
+
+P.bl = () => {
+  const avec = !(S.set.noSig || {})[V.id];
+  const img = avec && S.set.sig ? `<img src="${esc(S.set.sig)}" alt="Cachet et signature" style="max-width:100%;max-height:100%">` : '';
+  return _bl()
+    .replace('العربية</button>', () => `العربية</button>
+      <div style="margin-top:6px"><span class="m">Cachet et signature :</span>
+      <button class="btn ${avec ? '' : 's'}" onclick="setSig(true)">Avec</button>
+      <button class="btn ${avec ? 's' : ''}" onclick="setSig(false)">Sans</button></div>`)
+    .replace('<div class="sign"></div>', () => `<div class="sign">${img}</div>`);
+};
+
+function setSig(avec) {
+  const n = { ...(S.set.noSig || {}) };
+  if (avec) delete n[V.id]; else n[V.id] = true;
+  S.set.noSig = n;
+  touch(S.set); save(); R();
+}
+
+P.s = () => _ps() + `<div class="card"><h4 style="margin-top:0">Cachet et signature</h4>
+  ${S.set.sig ? `<img src="${esc(S.set.sig)}" style="max-height:110px;max-width:100%;display:block;margin-bottom:8px"><button class="btn d" onclick="delSig()">Retirer</button>` : ''}
+  <input type="file" accept="image/*" onchange="addSig(this)"></div>`;
+
+function addSig(inp) {
+  const file = inp.files[0]; if (!file) return;
+  const im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 600 / Math.max(im.width, im.height));
+    const c = document.createElement('canvas');
+    c.width = im.width * k; c.height = im.height * k;
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    S.set.sig = c.toDataURL('image/png');
+    URL.revokeObjectURL(im.src);
+    touch(S.set); save(); R();
+  };
+  im.src = URL.createObjectURL(file);
+}
+function delSig() { S.set.sig = ''; touch(S.set); save(); R(); }
+</script>
+</body></html>
