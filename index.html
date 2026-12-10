@@ -269,7 +269,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
    CONFIGURATION
    ================================================================ */
 const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
-const SUPABASE_ANON_KEY = ''sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy; // <<< COLLE TA CLÉ COMPLÈTE sb_publishable_... ICI
+const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< COLLE TA CLÉ COMPLÈTE sb_publishable_... ICI
 
 const db = window.Dexie ? new Dexie('gestion_b2b') : { kv: {
   get: async k => { const t = localStorage.getItem('kv_' + k); return t ? JSON.parse(t) : undefined; },
