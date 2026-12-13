@@ -1353,4 +1353,25 @@ function setTitre(t) {
   touch(S.set); save(); R();
 }
 </script>
+  <script>
+/* ===== FICHE CLIENT COMPLÈTE ===== */
+CF.push(['code','Code client'],['tel','Téléphone'],['rc','N° RC'],['nif','NIF'],['nis','NIS'],['art','ART'],['addr','Adresse']);
+
+(function () {
+  /* Ajoute le NIS du client dans le cadre du document, juste après le NIF */
+  const addNis = (h, c, A) => (!c || !c.nis) ? h :
+    h.replace(/(<div>(?:M\.F \/ NIF : |ر\.ت\.ج : )<bdi>[\s\S]*?<\/bdi><\/div>)/,
+      m => m + `<div>${A ? 'رقم التعريف الإحصائي : ' : 'NIS : '}<bdi>${esc(c.nis)}</bdi></div>`);
+
+  const _a = P.fv, _b = P.bl;
+  P.fv = () => {
+    const h = _a(), f = S.factures.find(x => x.id == V.id);
+    return f ? addNis(h, cl(f.c), f.lang == 'ar') : h;
+  };
+  P.bl = () => {
+    const h = _b(), d = S.livraisons.find(x => x.id == V.id);
+    return d ? addNis(h, cl(d.c), d.lang == 'ar') : h;
+  };
+})();
+</script>
 </body></html>
