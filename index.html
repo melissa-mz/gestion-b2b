@@ -1374,4 +1374,23 @@ CF.push(['code','Code client'],['tel','Téléphone'],['rc','N° RC'],['nif','NIF
   };
 })();
 </script>
+  <script>
+/* ===== POURCENTAGE DE TVA DANS LE TABLEAU DES TOTAUX ===== */
+(function () {
+  const addPct = (h, x) => h.replace(
+    /(<div class="tot">\s*<div><span>[^<]*<\/span><bdi>[^<]*<\/bdi><\/div>\s*<div><span>)([^<]*)(<\/span>)/,
+    (m, a, b, c) => a + b + ' <bdi>(' + (+x.tva || 0) + '%)</bdi>' + c
+  );
+
+  const _a = P.fv, _b = P.bl;
+  P.fv = () => {
+    const h = _a(), f = S.factures.find(x => x.id == V.id);
+    return f ? addPct(h, f) : h;
+  };
+  P.bl = () => {
+    const h = _b(), d = S.livraisons.find(x => x.id == V.id);
+    return d ? addPct(h, d) : h;
+  };
+})();
+</script>
 </body></html>
