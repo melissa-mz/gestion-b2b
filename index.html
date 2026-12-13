@@ -1401,4 +1401,69 @@ CF.push(['email', 'Email du client']);
 /* ===== A.I (ARTICLE D'IMPOSITION) CLIENT ===== */
 CF.push(['ai', 'A.I n° ']);
 </script>
+  <style>
+/* ===== RESPONSIVE MOBILE (écran seulement, l'impression ne change pas) ===== */
+@media screen and (max-width:640px){
+  input,select,textarea{font-size:16px}              /* évite le zoom automatique sur iPhone */
+  main{padding:10px 10px 30px}
+  h2{font-size:1.15rem}
+
+  /* En-tête : logo + état en haut, menu défilant en dessous */
+  header{grid-template-columns:auto 1fr !important;gap:6px 8px;padding:6px 10px;overflow:visible}
+  header .logo{grid-row:1;grid-column:1;height:38px}
+  #sy{grid-row:1;grid-column:2;justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  nav{grid-row:2;grid-column:1/-1;justify-self:stretch;width:100%;justify-content:flex-start;
+      overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto}
+  #logout-btn-nav{margin-left:4px;border-left:0;border-radius:9px;padding-left:13px}
+
+  /* Formulaires et boutons */
+  .g{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .toolbar .sr{flex:1 1 100%}
+  .btn{margin:4px 4px 4px 0}
+  .card{padding:12px}
+  .ln{grid-template-columns:1fr 54px 82px 30px;gap:6px}
+
+  /* Tableaux : chaque ligne devient une carte */
+  .table-wrap{background:none;border:0;box-shadow:none;overflow:visible}
+  .data-table,.data-table.h,.data-table.cx{min-width:0 !important;display:block}
+  .data-table thead{display:none}
+  .data-table tbody{display:block}
+  .data-table tbody tr{display:block;background:var(--c);border:1px solid var(--b);border-radius:12px;
+      padding:4px 12px;margin-bottom:10px;box-shadow:var(--sh)}
+  .data-table td{display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:8px 0 !important;border-bottom:1px solid var(--b) !important;text-align:right !important}
+  .data-table tbody tr td:last-child{border-bottom:0 !important}
+  .data-table td::before{content:attr(data-label);flex:0 0 auto;font-size:.72em;font-weight:600;
+      color:var(--m);text-transform:uppercase;letter-spacing:.04em;text-align:left}
+  .data-table td:not([data-label])::before,.data-table td[data-label=""]::before{display:none}
+  .data-table td[colspan]{justify-content:center}
+
+  /* Devis / facture / bon de livraison */
+  .sheet{padding:12px}
+  .sheet table.dv{min-width:520px}
+  .sheet .dv tr.fill td{height:120px}
+  .ft{flex-direction:column}
+  .tot{min-width:0;width:100%}
+  .sig-wrap{width:100%}
+}
+</style>
+
+<script>
+/* Écrit le nom de chaque colonne dans les cellules (utilisé par les cartes mobiles) */
+(function () {
+  const lab = () => document.querySelectorAll('.data-table').forEach(t => {
+    const h = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => {
+      if (td.colSpan > 1) return;
+      const v = h[i] || '';
+      if (td.dataset.label !== v) td.dataset.label = v;
+    }));
+  });
+  new MutationObserver(lab).observe(document.getElementById('app'), { childList: true, subtree: true });
+  lab();
+})();
+</script>
 </body></html>
