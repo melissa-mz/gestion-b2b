@@ -1466,4 +1466,13 @@ CF.push(['ai', 'A.I n° ']);
   lab();
 })();
 </script>
+  <script>
+/* Réglages locaux vides : on accepte ceux du cloud */
+const _pullAll = pullAll;
+pullAll = async function () {
+  const rempli = ['capital','act','tel','rc','ai','nif','nis','art','rib','email','addr'].some(k => S.set[k]);
+  if (!rempli) S.set.u = 0;
+  return _pullAll();
+};
+</script>
 </body></html>
