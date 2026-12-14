@@ -5,18 +5,14 @@
 <title>Gestion B2B</title>
 <link rel="manifest" href="manifest.json">
 <script>
-/* Petit logo (en-tête de l'appli uniquement) */
 const LOGO_SMALL='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgwODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBETHBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAD0AeAMBIgACEQEDEQH/xAAxAAEBAAIDAQEAAAAAAAAAAAAAAwIEAQYHCAUBAQEBAQAAAAAAAAAAAAAAAAABAgP/2gAMAwEAAhADEAAAAPd7RuYshiyE+v8AknU+2Pqjnwv3blrFklxZCAF4XAAPnTv/AKF02vPPf9HdjkAEALwuAJ86x+NpdtkaO5rbZtAAgBeGRVIJVRxKwxxoMs5KqkMQf//EADEQAAIBAwMCBAQEBwAAAAAAAAECAwAEEgURUSAxBhMhQRAUIjIHFWFxFlKCkaGiwf/aAAgBAQABPwCsE4rFeKxXisV4rBeKfyo1LOQAOTX8VeGPmPl/ze083fbDzV33pPKdQyEMD7g1gvFYrxWK8VivFYLx8OOr8TvEdzNqJ0eGQrBEimYA/ez9lNeGPC1xrM8HnxTx6c5kQzR4feg+0A71+HWvT2Guz6DLM8lrnOkGXdDC+3Ue5rjq8f6QbLxdDdzoDZ3c0Bdz9n0EBwf6KsdX8H2zxW8GrabFCL30jhkQLsY+4rwboNzP4wlviUMMM91IdjuVMjnAH91bqPc1x1X1hZ39v5NzEHB/xtT+ANLeQn5q6CHuiPh/soDVp2mWOl2q21lAkUS+yilKsqsrAhhuCDuCOk9zXHTNIYoZZRG0hRC2C+rNsN9hT66kVwX3lkjwYALDKF9XG2+6/cFpb69nmnwmuHjEd2YkEckbI65lHYkfUpG2IqbV1hkhha2kbK4Nu7+ysQu398q07P8ALbAOCHFumQI2O+3Se5rjokkSJGkc7Ko3JqS7ijRXaVwDIU2w3IYe1OySyfLyShmCeZiUB9Adt6S5SVUnWaQo+MYGHoXY7b/8pbLTLaTcQxxtbLmpEQ+nzCe36k01wqNCrO4aQkKpQbkr36T3NcdEhBDI0DOp9DwaaKB1wks2IDFvX+Y++9EIJDL8q4kAOze/bbYUsFvGhjWzbAkNsNwNxRWJswbRjmgRv1Vewp4oXERa2Zingu/dTSsxI3idf36D3Pwzbms35rN+aybmsm5rJuaybmsm5rJuaybms35rN+azbn4f/8QAIREAAQMDBAMAAAAAAAAAAAAAAgABESAhUQMSMUEQYoH/2gAIAQIBAT8A8jpSG8ihukQuLxW5k7C0cNHKkijc/UVz6uvj1Xyr5V80f//EAB4RAQABAgcAAAAAAAAAAAAAAAERACACECEiMDGB/9oACAEDAQE/AM3HugJoZvA1qA6v95f/2Q==';
 const LOGO_ORIG='';
 (function(){
   [['icon'],['apple-touch-icon']].forEach(([r])=>{const l=document.createElement('link');l.rel=r;if(r=='icon')l.type='image/jpeg';l.href=LOGO_SMALL;document.head.appendChild(l)});
 })();
 </script>
-
-<!-- Bibliothèques Dexie.js + Supabase JS -->
 <script src="https://unpkg.com/dexie@4.0.8/dist/dexie.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
-
 <style>
 :root{
   color-scheme:light;
@@ -30,101 +26,48 @@ const LOGO_ORIG='';
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;
-  background:var(--bg);color:var(--t);
-  -webkit-font-smoothing:antialiased;
-  min-height:100vh;
-}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--t);-webkit-font-smoothing:antialiased;min-height:100vh}
 ::selection{background:color-mix(in srgb,var(--p) 30%,transparent)}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-thumb{background:var(--b);border-radius:10px;border:2px solid var(--bg)}
 :focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
-
-header{
-  position:sticky;top:0;z-index:5;
-  background:var(--c);
-  background:color-mix(in srgb,var(--c) 88%,transparent);
-  backdrop-filter:blur(14px) saturate(150%);
-  -webkit-backdrop-filter:blur(14px) saturate(150%);
-  border-bottom:1px solid var(--b);
-  display:grid;grid-template-columns:1fr auto 1fr;
-  align-items:center;gap:8px;padding:8px 14px;overflow-x:auto;
-}
-header .logo{
-  height:52px;width:auto;border-radius:11px;justify-self:start;
-  box-shadow:0 1px 3px rgba(0,0,0,.06);
-}
-nav{
-  display:flex;gap:2px;justify-content:center;justify-self:center;
-  padding:3px;background:color-mix(in srgb,var(--bg) 70%,transparent);
-  border-radius:12px;border:1px solid var(--b);
-  align-items: center;
-}
-nav button{
-  background:none;border:0;color:var(--m);
-  padding:7px 13px;border-radius:9px;font:inherit;font-weight:500;
-  cursor:pointer;white-space:nowrap;
-}
+header{position:sticky;top:0;z-index:5;background:var(--c);background:color-mix(in srgb,var(--c) 88%,transparent);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border-bottom:1px solid var(--b);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 14px;overflow-x:auto}
+header .logo{height:52px;width:auto;border-radius:11px;justify-self:start;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+nav{display:flex;gap:2px;justify-content:center;justify-self:center;padding:3px;background:color-mix(in srgb,var(--bg) 70%,transparent);border-radius:12px;border:1px solid var(--b);align-items:center}
+nav button{background:none;border:0;color:var(--m);padding:7px 13px;border-radius:9px;font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
 nav button.on{background:var(--p);color:var(--pt)}
-#logout-btn-nav { color: var(--ko); margin-left: 8px; border-left: 1px solid var(--b); border-radius: 0 9px 9px 0; padding-left: 16px; }
-
+#logout-btn-nav{color:var(--ko);margin-left:8px;border-left:1px solid var(--b);border-radius:0 9px 9px 0;padding-left:16px}
 main{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
 h2{margin:8px 0 16px;font-size:1.4rem;font-weight:650}
 h4{margin:16px 0 8px;font-size:.95rem;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.04em}
-
 .card{background:var(--c);border:1px solid var(--b);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
 .row{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:11px 8px;border-top:1px solid var(--b);cursor:pointer;flex-wrap:wrap}
 .card>.row:first-of-type{border-top:0}
-
 .m{color:var(--m);font-size:.9em}
 .ok{color:var(--ok)}.wa{color:var(--wa)}.ko{color:var(--ko)}
 .tag{font-size:.75em;font-weight:500;padding:3px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;background:color-mix(in srgb,currentColor 10%,transparent)}
-
 input,select,textarea,button{font:inherit;color:inherit}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--b);border-radius:9px;background:color-mix(in srgb,var(--bg) 60%,var(--c))}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent);background:var(--c)}
 label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight:500}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
-
 .btn{background:var(--p);color:var(--pt);border:0;border-radius:9px;padding:9px 16px;font-weight:500;cursor:pointer;margin:4px 6px 4px 0;font-size:0.95em}
 .btn.s{background:none;color:var(--t);border:1px solid var(--b)}
 .btn.d{background:none;color:var(--ko);border:1px solid color-mix(in srgb,var(--ko) 45%,transparent)}
 .btn.tiny{padding:5px 10px;font-size:.8em;margin:0}
-
-.btn.view-btn {
-  background: color-mix(in srgb, var(--p) 8%, transparent);
-  color: var(--p);
-  border: 1px solid color-mix(in srgb, var(--p) 30%, transparent);
-  padding: 6px 14px;
-  border-radius: 6px;
-  font-size: 0.8em;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.15s;
-  display: inline-block;
-  margin: 0;
-  white-space: nowrap;
-}
-.btn.view-btn:hover { background: var(--p); color: var(--pt); }
-
+.btn.view-btn{background:color-mix(in srgb,var(--p) 8%,transparent);color:var(--p);border:1px solid color-mix(in srgb,var(--p) 30%,transparent);padding:6px 14px;border-radius:6px;font-size:0.8em;font-weight:600;cursor:pointer;text-decoration:none;transition:all .15s;display:inline-block;margin:0;white-space:nowrap}
+.btn.view-btn:hover{background:var(--p);color:var(--pt)}
 .ln{display:grid;grid-template-columns:1fr 70px 100px 32px;gap:8px;margin-bottom:8px;align-items:center}
 .ln input{padding:8px 10px}
-
 .sheet{background:#fff;color:#0f1a33;border:1px solid #e1e6f0;border-radius:var(--r);padding:26px;margin:12px 0;box-shadow:var(--sh-lg);font-size:.95em}
-
-/* ===== LOGO EN HAUT DU DEVIS ===== */
 .sheet .sheet-logo{text-align:center;margin:0 0 14px}
 .sheet .sheet-logo img{height:80px;width:auto;max-width:100%;object-fit:contain}
-
 .ent{text-align:center;font-size:.85em;line-height:1.55}
 .ent .nm{font-size:1.5em;font-weight:800;letter-spacing:.02em}
 .cadre{border:1px solid #1c2640;border-radius:14px;padding:10px 16px;margin-top:14px}
 .cadre h3{text-align:center;font-size:1.5em;margin:4px 0 10px;font-weight:700}
 .cg{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4px 16px;font-size:.9em}
 .cg div{overflow-wrap:anywhere}
-
 .sheet table.dv{width:100%;min-width:600px;border-collapse:collapse;table-layout:fixed;margin:6px 0 0}
 .sheet .dv th{border:1px solid #1c2640;background:#fff;font-weight:700;font-size:.8em;padding:6px;text-align:center}
 .sheet .dv td{border:0;border-left:1px solid #1c2640;border-right:1px solid #1c2640;padding:5px 6px;vertical-align:top;font-size:.88em;overflow-wrap:anywhere}
@@ -132,7 +75,6 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 .sheet .dv tbody tr:last-child td{border-bottom:1px solid #1c2640}
 .sheet .dv td.r{text-align:end;font-variant-numeric:tabular-nums}
 .sheet .dv td.c{text-align:center}
-
 .ft{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:8px}
 .pill{display:inline-block;border:1px solid #1c2640;border-radius:99px;padding:3px 18px;margin:0 8px 8px 0;font-size:.85em}
 .tot{min-width:270px;font-variant-numeric:tabular-nums}
@@ -140,25 +82,21 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 .tot div:first-child{border-top:1px solid #1c2640}
 .tot div:last-child{font-weight:700}
 .arr{margin-top:18px;font-size:.9em}
-
-/* ====== SIGNATURE (sans cadre) ====== */
 .sign{height:110px;background:transparent}
 .sig-wrap{margin-top:24px;width:240px;margin-inline-start:auto;text-align:end}
 .sig-label{font-weight:700;font-size:.9em;margin-bottom:6px;color:#1c2640}
-
-.table-wrap { overflow-x: auto; background: var(--c); border-radius: var(--r); border: 1px solid var(--b); box-shadow: var(--sh); margin-bottom: 12px; }
-.data-table { width: 100%; border-collapse: collapse; text-align: left; min-width: 650px; }
-.data-table th, .data-table td { padding: 12px 16px; border-bottom: 1px solid var(--b); vertical-align: middle; }
-.data-table th { background: color-mix(in srgb, var(--bg) 50%, var(--c)); font-weight: 600; color: var(--m); font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--b); white-space:nowrap; }
-.data-table tbody tr { transition: background 0.15s; }
-.data-table tbody tr:hover { background: color-mix(in srgb, var(--p) 4%, transparent); }
-.data-table tbody tr:last-child td { border-bottom: 0; }
-.data-table .center { text-align: center; }
-.data-table .right { text-align: right; }
+.table-wrap{overflow-x:auto;background:var(--c);border-radius:var(--r);border:1px solid var(--b);box-shadow:var(--sh);margin-bottom:12px}
+.data-table{width:100%;border-collapse:collapse;text-align:left;min-width:650px}
+.data-table th,.data-table td{padding:12px 16px;border-bottom:1px solid var(--b);vertical-align:middle}
+.data-table th{background:color-mix(in srgb,var(--bg) 50%,var(--c));font-weight:600;color:var(--m);font-size:.8em;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--b);white-space:nowrap}
+.data-table tbody tr{transition:background .15s}
+.data-table tbody tr:hover{background:color-mix(in srgb,var(--p) 4%,transparent)}
+.data-table tbody tr:last-child td{border-bottom:0}
+.data-table .center{text-align:center}
+.data-table .right{text-align:right}
 .data-table.h{min-width:720px}
 .data-table.cx{min-width:1150px}
 .data-table.cx td{font-size:.92em}
-
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .stat{background:var(--c);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh)}
 .stat small{display:block;color:var(--m);font-size:.75em;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
@@ -169,19 +107,14 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .chip{background:var(--c);border:1px solid var(--b);color:var(--m);padding:6px 14px;border-radius:99px;cursor:pointer;font-weight:500;font-size:.88em}
 .chip.on{background:var(--p);border-color:var(--p);color:var(--pt)}
-
 .th{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 .th img{height:96px;border-radius:8px;border:1px solid var(--b);cursor:pointer}
-
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}
 #ov img{max-width:96vw;max-height:96vh;border-radius:10px}
-
 #warn{background:linear-gradient(135deg,#e02424,#b81e1e);color:#fff;padding:10px 14px;display:none;font-size:.9em;text-align:center;font-weight:500}
 #err{display:none;background:#7a1010;color:#fff;padding:12px 14px;font:13px/1.4 ui-monospace,monospace;white-space:pre-wrap}
-
 .ov-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
 #sy{font-size:.75em;opacity:.85;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--bg) 60%,transparent);border:1px solid var(--b);justify-self:end;white-space:nowrap}
-
 @media(max-width:560px){
   .ln{grid-template-columns:1fr 56px 84px 30px;gap:6px}
   .sheet{padding:16px;font-size:.88em;border-radius:10px}
@@ -195,10 +128,8 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
   h2{font-size:1.2rem}
   main{padding:12px 10px 32px}
   .btn{padding:8px 12px;font-size:.93em}
-  .data-table th, .data-table td { padding: 10px 12px; }
+  .data-table th,.data-table td{padding:10px 12px}
 }
-
-/* ===== IMPRESSION : marge de page à 0 => le navigateur n'affiche plus date, titre, lien ===== */
 @page{size:A4;margin:0}
 @media print{
   html,body{margin:0;padding:0;background:#fff}
@@ -209,7 +140,6 @@ label{display:block;font-size:.83em;color:var(--m);margin:10px 0 4px;font-weight
 }
 </style>
 </head><body>
-
 <div id="err"></div>
 <script>
 addEventListener('error',e=>{const d=document.getElementById('err');d.style.display='block';d.textContent+=(e.message||e.reason||'Erreur')+' @ ligne '+(e.lineno||'?')+'\n'});
@@ -217,29 +147,23 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
 </script>
 <div id="warn">Le stockage du navigateur n’est pas disponible : les données ne seront pas conservées.</div>
 
-<!-- ===== ÉCRAN DE CONNEXION ===== -->
 <div id="login-screen" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;">
   <div class="card" style="width:100%;max-width:400px;padding:32px;box-shadow:var(--sh-lg);text-align:center;border-radius:16px;">
     <img src="logob2b.jpg" id="login-logo" alt="Logo" style="height:80px;width:auto;max-width:100%;margin:0 auto 20px;display:block;object-fit:contain;">
     <p class="m" id="login-subtitle" style="margin-bottom:24px;">Connectez-vous à votre espace</p>
-    
     <div style="text-align:left;">
       <label>Email</label>
       <input type="email" id="login-email" placeholder="votre@email.com" style="margin-bottom:12px;">
-      
       <label>Mot de passe</label>
       <input type="password" id="login-pwd" placeholder="••••••••">
-      
-      <div id="signup-fields" style="display:none; margin-top:12px;">
+      <div id="signup-fields" style="display:none;margin-top:12px;">
         <label>Nom de l'entreprise</label>
         <input type="text" id="signup-company" placeholder="Ex: Oraklick" style="margin-bottom:12px;">
       </div>
     </div>
-
     <button class="btn" style="width:100%;margin-top:24px;padding:12px;font-size:1.05em;" id="login-btn" onclick="handleLogin()">Se connecter</button>
-    
     <p class="m" style="margin-top:24px;font-size:.9em;">
-      <span id="toggle-msg">Pas encore de compte ?</span> 
+      <span id="toggle-msg">Pas encore de compte ?</span>
       <a href="#" id="toggle-link" style="color:var(--p);font-weight:700;text-decoration:none;" onclick="toggleMode(event)">Créer un compte</a>
     </p>
   </div>
@@ -256,9 +180,9 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
     <button id="logout-btn-nav" style="display:none;" onclick="logoutUser()">Déconnexion</button>
   </nav>
   <span id="sy" class="m" style="display:inline-flex;gap:8px;justify-content:flex-end;align-items:center">
-    <span id="ver" style="opacity:.55;font-size:.9em">v15</span>
+    <span id="ver" style="opacity:.55;font-size:.9em">v19</span>
     <span id="fy"></span>
-    <span id="cy" style="font-size:0.9em; opacity:0.8;"></span>
+    <span id="cy" style="font-size:0.9em;opacity:0.8;"></span>
   </span>
 </header>
 <main id="app" style="display:none;"><div class="card" style="text-align:center;padding:40px 16px"><p class="m">Chargement…</p></div></main>
@@ -267,9 +191,10 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
 <script>
 /* ================================================================
    CONFIGURATION
+   ⚠️ REMETS TA VRAIE CLÉ SUPABASE COMPLÈTE ICI
    ================================================================ */
 const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy'; // <<< ⚠️ COLLE TA CLÉ COMPLÈTE ICI (ex: 'sb_publishable_...') ⚠️
+const SUPABASE_ANON_KEY = 'sb_publishable_hcDpQosKvqkUOFL2TKUhUA_PWa-EYPE';
 
 const db = window.Dexie ? new Dexie('gestion_b2b') : { kv: {
   get: async k => { const t = localStorage.getItem('kv_' + k); return t ? JSON.parse(t) : undefined; },
@@ -282,20 +207,14 @@ setTimeout(() => {
   const ml = document.getElementById('main-logo'); if (ml) ml.src = LOGO_SMALL;
 }, 100);
 
-/* ================================================================
-   IMPRESSION : on vide le titre pendant l'impression (sécurité en plus)
-   ================================================================ */
 let _t = document.title;
 addEventListener('beforeprint', () => { _t = document.title; document.title = ' '; });
 addEventListener('afterprint', () => { document.title = _t; });
 
-/* ================================================================
-   ÉTAT GLOBAL
-   ================================================================ */
 let S = {
   clients: [], bons: [], factures: [], livraisons: [], paiements: [], del: [],
   set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 },
-  syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, livraisons: 0, paiements: 0 } }
+  syncMeta: { lastPull: { clients:0, bons:0, factures:0, livraisons:0, paiements:0 }, v2: false }
 };
 let V = { p: 'hist' };
 
@@ -317,7 +236,6 @@ const badge = f => { const s = st(f); return `<span class="tag ${s[1]}">${s[0]}<
 const touch = x => { x.u = Date.now(); x.syncedAt = 0; return x; };
 const pad = (n, l = 4) => String(n).padStart(l, '0');
 
-/* Numérotation qui "bouche les trous" : prend le plus petit numéro libre de l'année */
 function nextNum(prefix, list, year) {
   const re = new RegExp('^' + prefix + '-' + year + '-(\\d+)$');
   const used = new Set(list.map(x => { const m = re.exec(x.num || ''); return m ? +m[1] : 0; }));
@@ -326,9 +244,6 @@ function nextNum(prefix, list, year) {
   return prefix + '-' + year + '-' + pad(n);
 }
 
-/* ================================================================
-   STOCKAGE LOCAL & SYNCHRONISATION AUTO
-   ================================================================ */
 async function migrateOldIdb() {
   try {
     const old = await new Promise((res, rej) => {
@@ -371,14 +286,13 @@ const kv = async (m, k, v) => {
 let W, FH = null, FB = 0, SYNC_TIMER = null;
 const hasFS = !!window.showSaveFilePicker;
 
-async function save() { 
-  await saveL(); 
-  clearTimeout(W); 
-  W = setTimeout(() => fileSync(0), 1200); 
-  
+async function save() {
+  await saveL();
+  clearTimeout(W);
+  W = setTimeout(() => fileSync(0), 1200);
   if (SESSION && navigator.onLine) {
     clearTimeout(SYNC_TIMER);
-    SYNC_TIMER = setTimeout(() => syncAll(), 2000); 
+    SYNC_TIMER = setTimeout(() => syncAll(), 1500);
   }
 }
 
@@ -410,11 +324,7 @@ async function pickF() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fileSync(0); });
 
-/* ================================================================
-   AUTHENTIFICATION & UI
-   ================================================================ */
 let isSignupMode = false;
-
 function toggleMode(e) {
   e.preventDefault();
   isSignupMode = !isSignupMode;
@@ -430,23 +340,16 @@ async function handleLogin() {
   const email = document.getElementById('login-email').value.trim();
   const pwd = document.getElementById('login-pwd').value;
   if (!email || !pwd) return alert("Remplissez l'email et le mot de passe.");
-
   const btn = document.getElementById('login-btn');
   const originalText = btn.textContent;
   btn.textContent = "Chargement...";
   btn.disabled = true;
-
   try {
     if (isSignupMode) {
       const companyName = document.getElementById('signup-company').value.trim();
       if (!companyName) throw new Error("Veuillez entrer le nom de votre entreprise.");
-
-      const { data, error } = await SB.auth.signUp({
-        email, password: pwd,
-        options: { data: { company_name: companyName } }
-      });
+      const { error } = await SB.auth.signUp({ email, password: pwd, options: { data: { company_name: companyName } } });
       if (error) throw error;
-      
       await SB.auth.signInWithPassword({ email, password: pwd });
       alert("Compte créé avec succès ! Bienvenue " + companyName);
     } else {
@@ -465,10 +368,8 @@ function checkLoginState(session) {
   const header = document.querySelector('header');
   const main = document.querySelector('main');
   if (!loginScreen || !header || !main) return;
-
   const logoutBtnNav = document.getElementById('logout-btn-nav');
   if (logoutBtnNav) logoutBtnNav.style.display = session ? 'block' : 'none';
-
   if (session) {
     loginScreen.style.display = 'none';
     header.style.display = 'grid';
@@ -483,26 +384,23 @@ function checkLoginState(session) {
 }
 
 function initSupabase() {
-  if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === '') {
+  if (!window.supabase || !SUPABASE_URL || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes('COLLE_TA_CLE')) {
     checkLoginState(null);
     return;
   }
   try { SB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
   catch (e) { return; }
-
   SB.auth.getSession().then(({ data }) => {
     SESSION = data.session;
-    checkLoginState(SESSION); 
+    checkLoginState(SESSION);
     if (SESSION) syncAll();
   });
-  
   SB.auth.onAuthStateChange((_e, s) => {
     SESSION = s;
-    checkLoginState(SESSION); 
-    if (s) syncAll(); 
+    checkLoginState(SESSION);
+    if (s) syncAll();
     else cloudStatus('Déconnecté');
   });
-  
   window.addEventListener('online', () => { if (SESSION) syncAll(); });
   window.addEventListener('offline', () => cloudStatus('Hors ligne'));
   setInterval(() => { if (SESSION && navigator.onLine) syncAll(); }, 45000);
@@ -516,14 +414,11 @@ async function logoutUser() {
   if (pending && !confirm('Certaines données ne sont pas encore synchronisées. Se déconnecter quand même ?')) return;
   await SB.auth.signOut();
   SESSION = null;
-  S = { clients: [], bons: [], factures: [], livraisons: [], paiements: [], del: [], set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 }, syncMeta: { lastPull: {} } };
+  S = { clients: [], bons: [], factures: [], livraisons: [], paiements: [], del: [], set: { name:'', addr:'', rc:'', nif:'', nis:'', art:'', tel:'', tva:19, nb:1, nf:1, u:0 }, syncMeta: { lastPull: {}, v2: true } };
   await saveL();
   checkLoginState(null);
 }
 
-/* ================================================================
-   MOTEUR DE SYNCHRONISATION
-   ================================================================ */
 function cloudStatus(msg) {
   const el = $('#cy');
   if (el) el.textContent = msg ? '☁ ' + msg : '';
@@ -550,84 +445,134 @@ async function syncAll() {
   }
 }
 
+/* ================= PUSH : tout en { id, user_id, u, data } ================= */
 async function pushAll() {
   const userId = SESSION.user.id;
+  if (!S.syncMeta) S.syncMeta = { lastPull: {} };
+  if (!S.syncMeta.v2) {
+    S.syncMeta.v2 = true;
+    S.syncMeta.lastPull = {};
+    COLLS.forEach(c => (S[c] || []).forEach(x => { x.syncedAt = 0; }));
+    S.set.syncedAt = 0;
+    if (!S.set.u) S.set.u = Date.now();
+  }
+
   for (const coll of COLLS) {
     const pending = S[coll].filter(x => !x.syncedAt);
     if (!pending.length) continue;
     for (let i = 0; i < pending.length; i += 100) {
       const chunk = pending.slice(i, i + 100);
-      const rows = chunk.map(({ syncedAt, ...rest }) => ({ ...rest, user_id: userId }));
+      const rows = chunk.map(({ syncedAt, ...rest }) => ({
+        id: rest.id,
+        user_id: userId,
+        u: Number(rest.u) || Date.now(),
+        data: rest
+      }));
       const { error } = await SB.from(coll).upsert(rows, { onConflict: 'id' });
-      if (error) { console.warn('push ' + coll, error); break; }
+      if (error) throw new Error(coll + ' : ' + error.message);
       chunk.forEach(x => x.syncedAt = Date.now());
     }
   }
+
   if (!S.set.syncedAt) {
     const { syncedAt, ...rest } = S.set;
     const row = { user_id: userId, u: S.set.u || Date.now(), data: rest };
     const { error } = await SB.from('settings').upsert(row, { onConflict: 'user_id' });
-    if (error) throw new Error('Réglages : ' + error.message);
+    if (error) throw new Error('settings : ' + error.message);
     S.set.syncedAt = Date.now();
   }
+
   if (S.del.length) {
-    const dels = S.del.map(id => ({ id, user_id: userId }));
+    const dels = [...new Set(S.del)].map(id => ({ id, user_id: userId }));
     for (let i = 0; i < dels.length; i += 100) {
       const { error } = await SB.from('deletions').upsert(dels.slice(i, i + 100), { onConflict: 'id' });
-      if (error) { console.warn('push deletions', error); break; }
+      if (error) throw new Error('deletions : ' + error.message);
     }
   }
+
   await saveL();
 }
 
+/* ================= PULL : récupère TOUT sur Android même si local vide ================= */
 async function pullAll() {
   const userId = SESSION.user.id;
   const meta = S.syncMeta = S.syncMeta || { lastPull: {} };
   meta.lastPull = meta.lastPull || {};
 
   for (const coll of COLLS) {
-    const since = meta.lastPull[coll] || 0;
+    const localEmpty = !S[coll] || S[coll].length === 0;
+    const since = localEmpty ? 0 : (Number(meta.lastPull[coll]) || 0);
     let all = [], from = 0, pageSize = 1000, done = false;
+
     while (!done) {
-      const { data, error } = await SB.from(coll).select('*').eq('user_id', userId).gt('u', since)
-        .order('u', { ascending: true }).range(from, from + pageSize - 1);
-      if (error) { console.warn('pull ' + coll, error); done = true; break; }
+      let q = SB.from(coll).select('*').eq('user_id', userId);
+      if (since > 0) q = q.gt('u', since);
+      const { data, error } = await q.order('u', { ascending: true }).range(from, from + pageSize - 1);
+      if (error) throw new Error('Pull ' + coll + ' : ' + error.message);
       if (!data || !data.length) done = true;
-      else { all.push(...data); from += data.length; if (data.length < pageSize) done = true; }
+      else {
+        all.push(...data);
+        from += data.length;
+        if (data.length < pageSize) done = true;
+      }
     }
+
     const map = new Map(S[coll].map(x => [x.id, x]));
     let maxU = since;
+
     all.forEach(r => {
-      const clean = { ...r, u: Number(r.u) || 0, syncedAt: Date.now() };
-      delete clean.user_id; delete clean.synced_at;
+      const raw = (r.data && typeof r.data === 'object') ? r.data : r;
+      const clean = {
+        ...raw,
+        id: r.id || raw.id,
+        u: Number(r.u ?? raw.u) || 0,
+        syncedAt: Date.now()
+      };
+      delete clean.user_id;
+      delete clean.synced_at;
+      delete clean.data;
       if (clean.u > maxU) maxU = clean.u;
       const l = map.get(clean.id);
       if (!l) map.set(clean.id, clean);
-      else if (l.syncedAt === 0) { }
+      else if (!l.syncedAt) { /* garde local non envoyé */ }
       else if (clean.u > (l.u || 0)) map.set(clean.id, clean);
     });
+
     S[coll] = [...map.values()].filter(x => !S.del.includes(x.id));
     meta.lastPull[coll] = maxU;
   }
 
-  const { data: setRows, error: setErr } = await SB.from('settings').select('u,data').eq('user_id', userId).limit(1);
-  if (setErr) throw new Error('Réglages : ' + setErr.message);
-  if (setRows && setRows[0] && setRows[0].data) {
-    const rU = Number(setRows[0].u) || 0;
-    if (rU > (S.set.u || 0)) S.set = { ...S.set, ...setRows[0].data, u: rU, syncedAt: Date.now() };
+  const { data: setRows, error: setErr } = await SB.from('settings').select('*').eq('user_id', userId).limit(1);
+  if (setErr) throw new Error('settings : ' + setErr.message);
+  if (setRows && setRows[0]) {
+    const row = setRows[0];
+    const raw = (row.data && typeof row.data === 'object') ? row.data : row;
+    const rU = Number(row.u ?? raw.u) || 0;
+    if (rU >= (S.set.u || 0)) {
+      const cleanSet = { ...raw };
+      delete cleanSet.user_id; delete cleanSet.u; delete cleanSet.synced_at; delete cleanSet.data;
+      const avant = JSON.parse(JSON.stringify(S.set));
+      S.set = { ...S.set, ...cleanSet, u: rU || S.set.u, syncedAt: Date.now() };
+      const vide = v => v === undefined || v === null || v === '' || (typeof v === 'object' && !Object.keys(v).length);
+      Object.keys(avant).forEach(k => {
+        if (['u','syncedAt','nb','nf'].includes(k)) return;
+        if (!vide(avant[k]) && vide(S.set[k])) S.set[k] = avant[k];
+      });
+      S.set.nb = Math.max(S.set.nb || 1, avant.nb || 1);
+      S.set.nf = Math.max(S.set.nf || 1, avant.nf || 1);
+    }
   }
 
-  const { data: dels } = await SB.from('deletions').select('id').eq('user_id', userId);
+  const { data: dels, error: delErr } = await SB.from('deletions').select('id').eq('user_id', userId);
+  if (delErr) throw new Error('deletions : ' + delErr.message);
   if (dels) {
     dels.forEach(d => { if (!S.del.includes(d.id)) S.del.push(d.id); });
     COLLS.forEach(coll => { S[coll] = S[coll].filter(x => !S.del.includes(x.id)); });
   }
+
   await saveL();
 }
 
-/* ================================================================
-   NAVIGATION & VUES (UI)
-   ================================================================ */
 const TAB = { hist:'hist', c:'c', cf:'c', b:'b', bf:'b', f:'f', fv:'f', bl:'f', s:'s' };
 function nav(p, id) { V = { p, id }; R(); scrollTo(0, 0); }
 
@@ -636,27 +581,21 @@ function R() {
   const activeId = active ? active.id : null;
   const selStart = active && active.selectionStart ? active.selectionStart : null;
   const selEnd = active && active.selectionEnd ? active.selectionEnd : null;
-
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p == TAB[V.p]));
   $('#app').innerHTML = P[V.p]();
-  
   if (V.p == 'bf') tt();
   if (V.p == 'hist') hu();
   if (V.p == 'c') cu();
-
   if (activeId) {
     const el = document.getElementById(activeId);
     if (el) {
       el.focus();
-      if (selStart !== null && selEnd !== null) {
-        try { el.setSelectionRange(selStart, selEnd); } catch (e) {}
-      }
+      if (selStart !== null && selEnd !== null) { try { el.setSelectionRange(selStart, selEnd); } catch (e) {} }
     }
   }
 }
 const P = {};
 
-/* ================= HISTORIQUE ================= */
 let H = { q: '', f: 'all' };
 const am = r => T(r.f || r.b).ttc;
 const hrows = () => {
@@ -679,13 +618,11 @@ function hu() {
   });
   let tot = 0, pd = 0, np = 0, tf = 0;
   rows.forEach(r => { const a = am(r); tot += a; if (!r.f) tf += a; else if (r.f.paid) pd += a; else np += a; });
-  
   hs.innerHTML = `<div class="stat"><small>Résultats</small><b>${rows.length}</b></div>
   <div class="stat"><small>Total TTC</small><b>${fm(tot)}</b></div>
   <div class="stat"><small>Encaissé</small><b class="ok">${fm(pd)}</b></div>
   <div class="stat"><small>À encaisser</small><b class="ko">${fm(np)}</b></div>
   <div class="stat"><small>À facturer</small><b class="wa">${fm(tf)}</b></div>`;
-  
   hb.innerHTML = rows.map(r => `<tr>
     <td>${dt(r.d)}</td>
     <td><b>${esc(cl(r.c).name)}</b></td>
@@ -709,14 +646,11 @@ P.hist = () => `<h2>Historique</h2>
 
 function delAll(cid) {
   if (!confirm('⚠️ Voulez-vous vraiment supprimer ce client ainsi que TOUS ses bons, factures et bons de livraison ? Cette action est irréversible.')) return;
-  
   const client = S.clients.find(c => c.id == cid);
   if (!client) return;
-
   const bons = S.bons.filter(b => b.c == cid);
   bons.forEach(b => S.del.push(b.id));
   S.bons = S.bons.filter(b => b.c != cid);
-
   const factures = S.factures.filter(f => f.c == cid);
   factures.forEach(f => {
     S.del.push(f.id);
@@ -725,19 +659,14 @@ function delAll(cid) {
   S.factures = S.factures.filter(f => f.c != cid);
   const fIds = factures.map(f => f.id);
   S.paiements = S.paiements.filter(p => !fIds.includes(p.f));
-
   const livraisons = S.livraisons.filter(bl => bl.c == cid);
   livraisons.forEach(bl => S.del.push(bl.id));
   S.livraisons = S.livraisons.filter(bl => bl.c != cid);
-
   S.del.push(cid);
   S.clients = S.clients.filter(c => c.id != cid);
-
-  save();
-  R();
+  save(); R();
 }
 
-/* ================= CLIENTS ================= */
 const CF = [['name', "Nom de l'entreprise"]];
 let CQ = '';
 function cu() {
@@ -785,19 +714,16 @@ function saveC() {
   if (!c.name) return alert('Nom obligatoire.');
   touch(c);
   if (!S.clients.includes(c)) S.clients.push(c);
-  save();
-  nav('c');
+  save(); nav('c');
 }
 function delC() {
   if (S.bons.some(b => b.c == V.id) || S.factures.some(f => f.c == V.id)) return alert('Client avec bons/factures : suppression impossible.');
   if (!confirm('Supprimer ?')) return;
   S.clients = S.clients.filter(c => c.id != V.id);
   S.del.push(V.id);
-  save();
-  nav('c');
+  save(); nav('c');
 }
 
-/* ================= BONS ================= */
 P.b = () => `<h2>Bons de commande</h2><button class="btn" onclick="nav('bf')">Nouveau bon</button><div class="card">` +
   (S.bons.slice().sort((a, b) => b.d.localeCompare(a.d)).map(b => `<div class="row" onclick="nav('bf','${b.id}')"><span><b>${esc(b.num)}</b> ${esc(cl(b.c).name)}</span><span>${fm(T(b).ttc)}</span><span class="tag m">${b.f ? 'Facturé' : 'À facturer'}</span></div>`).join('') || '<span class="m">Aucun bon.</span>') + '</div>';
 P.bf = () => {
@@ -832,25 +758,14 @@ function saveB(gen) {
     if (b.f) {
       const f = S.factures.find(x => x.id == b.f);
       if (f) {
-        f.d = b.d;
-        f.l = JSON.parse(JSON.stringify(b.l));
-        f.tva = b.tva;
-        f.t = b.t;
-        touch(f);
-        
+        f.d = b.d; f.l = JSON.parse(JSON.stringify(b.l)); f.tva = b.tva; f.t = b.t; touch(f);
         const bl = S.livraisons.find(x => x.f == f.id);
-        if (bl) {
-          bl.d = b.d;
-          bl.l = JSON.parse(JSON.stringify(b.l));
-          touch(bl);
-        }
+        if (bl) { bl.d = b.d; bl.l = JSON.parse(JSON.stringify(b.l)); touch(bl); }
       }
     }
   } else {
     d.num = nextNum('BC', S.bons, d.d.slice(0, 4));
-    S.set.u = Date.now();
-    b = d;
-    S.bons.push(b);
+    S.set.u = Date.now(); b = d; S.bons.push(b);
   }
   touch(b); touch(S.set); save();
   if (gen) genF(b.id); else nav('b');
@@ -859,60 +774,32 @@ function genF(id) {
   const b = S.bons.find(x => x.id == id);
   if (b.f && S.factures.some(f => f.id == b.f)) {
     const f = S.factures.find(x => x.id == b.f);
-    f.d = b.d;
-    f.l = JSON.parse(JSON.stringify(b.l));
-    f.tva = b.tva;
-    f.t = b.t;
-    touch(f);
-    
+    f.d = b.d; f.l = JSON.parse(JSON.stringify(b.l)); f.tva = b.tva; f.t = b.t; touch(f);
     const bl = S.livraisons.find(x => x.f == f.id);
-    if (bl) {
-      bl.d = b.d;
-      bl.l = JSON.parse(JSON.stringify(b.l));
-      touch(bl);
-    }
-    save();
-    return nav('fv', b.f);
+    if (bl) { bl.d = b.d; bl.l = JSON.parse(JSON.stringify(b.l)); touch(bl); }
+    save(); return nav('fv', b.f);
   }
-
   const f = { id: uid(), num: nextNum('FA', S.factures, b.d.slice(0, 4)), b: b.id, c: b.c, d: b.d, l: JSON.parse(JSON.stringify(b.l)), tva: b.tva, t: b.t, scans: [] };
-  S.set.u = Date.now();
-  S.factures.push(touch(f));
-  b.f = f.id;
+  S.set.u = Date.now(); S.factures.push(touch(f)); b.f = f.id;
   touch(b); touch(S.set); save();
   nav('fv', f.id);
 }
 function dupB() {
   const b = JSON.parse(JSON.stringify(V.d));
-  b.id = uid();
-  b.num = nextNum('BC', S.bons, today().slice(0, 4));
-  b.d = today();
-  b.f = null;
-  S.set.u = Date.now();
-  S.bons.push(touch(b));
-  save();
-  nav('bf', b.id);
+  b.id = uid(); b.num = nextNum('BC', S.bons, today().slice(0, 4)); b.d = today(); b.f = null;
+  S.set.u = Date.now(); S.bons.push(touch(b)); save(); nav('bf', b.id);
 }
 function delB() {
   if (V.d.f) return alert('Ce bon a une facture : supprimez d’abord la facture.');
   if (!confirm('Supprimer ce bon ?')) return;
-  S.bons = S.bons.filter(b => b.id != V.d.id);
-  S.del.push(V.d.id);
-  save();
-  nav('b');
+  S.bons = S.bons.filter(b => b.id != V.d.id); S.del.push(V.d.id); save(); nav('b');
 }
 
-/* ================= FACTURES & BL ================= */
 P.f = () => `<h2>Factures & Livraisons</h2>
 <div class="table-wrap">
   <table class="data-table h">
     <thead><tr>
-      <th>Client</th>
-      <th class="center">Bon de commande</th>
-      <th class="center">Facture</th>
-      <th class="center">Bon de livraison</th>
-      <th class="right">Montant TTC</th>
-      <th class="center">Paiement</th>
+      <th>Client</th><th class="center">Bon de commande</th><th class="center">Facture</th><th class="center">Bon de livraison</th><th class="right">Montant TTC</th><th class="center">Paiement</th>
     </tr></thead>
     <tbody>
       ${S.factures.slice().sort((a, b) => b.d.localeCompare(a.d)).map(f => {
@@ -932,31 +819,15 @@ P.f = () => `<h2>Factures & Livraisons</h2>
 </div>`;
 
 function genBL(fid) {
-  const f = S.factures.find(x => x.id == fid);
-  if (!f) return;
+  const f = S.factures.find(x => x.id == fid); if (!f) return;
   const existing = S.livraisons.find(x => x.f == fid);
-  if (existing) {
-    existing.d = f.d;
-    existing.l = JSON.parse(JSON.stringify(f.l));
-    touch(existing);
-    save();
-    return nav('bl', existing.id);
-  }
-  
+  if (existing) { existing.d = f.d; existing.l = JSON.parse(JSON.stringify(f.l)); touch(existing); save(); return nav('bl', existing.id); }
   const bl = { id: uid(), num: nextNum('BL', S.livraisons, f.d.slice(0,4)), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)), tva: f.tva, t: f.t };
-  S.set.u = Date.now();
-  S.livraisons.push(touch(bl));
-  save();
-  nav('bl', bl.id);
+  S.set.u = Date.now(); S.livraisons.push(touch(bl)); save(); nav('bl', bl.id);
 }
-
 function delBL() {
   if (!confirm('Supprimer ce bon de livraison ?')) return;
-  const id = V.id;
-  S.livraisons = S.livraisons.filter(x => x.id != id);
-  S.del.push(id);
-  save();
-  nav('f');
+  const id = V.id; S.livraisons = S.livraisons.filter(x => x.id != id); S.del.push(id); save(); nav('f');
 }
 
 const DI = {
@@ -964,11 +835,7 @@ const DI = {
   ar: { date:'التاريخ', des:'البيان', qty:'الكمية', pu:'سعر الوحدة (دون رسم)', tht:'المبلغ خارج الرسم', tva:'الرسم على القيمة المضافة', tim:'حق الطابع', ttc:'المبلغ الإجمالي بالرسم', tel:'الهاتف : ', rc:'السجل التجاري : ', nif:'رقم التعريف الجبائي : ', nis:'رقم التعريف الإحصائي : ', art:'رقم المادة : ', cur:' دج', sig:'التوقيع والختم' }
 };
 Object.freeze(DI.fr); Object.freeze(DI.ar); Object.freeze(DI);
-
-const TITLES = {
-  fr: { fac: 'DEVIS N°',      bl: 'BON DE LIVRAISON N°' },
-  ar: { fac: 'عرض سعر رقم',   bl: 'سند تسليم رقم' }
-};
+const TITLES = { fr: { fac: 'DEVIS N°', bl: 'BON DE LIVRAISON N°' }, ar: { fac: 'عرض سعر رقم', bl: 'سند تسليم رقم' } };
 Object.freeze(TITLES.fr); Object.freeze(TITLES.ar); Object.freeze(TITLES);
 
 const NL = x => {
@@ -989,12 +856,9 @@ P.fv = () => {
   const c = cl(f.c), s = S.set, t = T(f), A = f.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
   const M = n => fm(n).replace(' DA', D.cur), N = n => fm(n).replace(' DA', '');
   const TT = TITLES[A ? 'ar' : 'fr'].fac;
-
   const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
     : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'DEVIS arrêté à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
-  
   const I = (a, k) => k ? `<div>${a}<bdi>${esc(k)}</bdi></div>` : '';
-  
   return `<div class="np"><h2>Devis ${esc(f.num)} ${badge(f)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="dupF()">Dupliquer</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delF()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
 <div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
   <div class="sheet-logo"><img src="logob2b.jpg" alt="Logo"></div>
@@ -1017,16 +881,14 @@ P.fv = () => {
     </div>
   </div>
   <div style="margin:10px 0 0;font-size:.8em">1/1</div>
-    <div class="ov-x"><table class="dv">
+  <div class="ov-x"><table class="dv">
     <colgroup><col style="width:46%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
     <thead><tr><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th><th>${X.pu}</th><th>${D.tva}</th><th>${X.tht}</th></tr></thead>
     <tbody>${f.l.map(l => `<tr><td>${esc(l.d)}</td><td class="c">${+l.q}</td><td class="c">${esc(l.u || 'UN')}</td><td class="r">${N(l.p)}</td><td class="c">${+f.tva}</td><td class="r">${N(l.q * l.p)}</td></tr>`).join('')}
     <tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
   </table></div>
   <div class="ft">
-    <div>
-      <div><span class="pill">${f.l.length}${X.n}</span></div>
-    </div>
+    <div><div><span class="pill">${f.l.length}${X.n}</span></div></div>
     <div class="tot">
       <div><span>${D.tht}</span><bdi>${M(t.ht)}</bdi></div>
       <div><span>${D.tva}</span><bdi>${M(t.v)}</bdi></div>
@@ -1035,10 +897,7 @@ P.fv = () => {
     </div>
   </div>
   ${A ? '' : `<div class="arr"><b>${X.arr}</b><div style="margin-top:4px"><bdi>${esc(NL(t.ttc))}</bdi> DA</div></div>`}
-  <div class="sig-wrap">
-    <div class="sig-label">${D.sig}</div>
-    <div class="sign"></div>
-  </div>
+  <div class="sig-wrap"><div class="sig-label">${D.sig}</div><div class="sign"></div></div>
 </div>`;
 };
 
@@ -1047,12 +906,9 @@ P.bl = () => {
   const c = cl(bl.c), s = S.set, t = T(bl), A = bl.lang == 'ar', D = DI[A ? 'ar' : 'fr'];
   const M = n => fm(n).replace(' DA', D.cur), N = n => fm(n).replace(' DA', '');
   const TT = TITLES[A ? 'ar' : 'fr'].bl;
-
   const X = A ? { cap:'رأس المال : ', act:'النشاط : ', ai:'م.ج : ', rib:'الحساب البنكي : ', mail:'البريد : ', date:'التاريخ : ', cl:'الزبون : ', ad:'العنوان : ', code:'رمز الزبون : ', reg:'السجل التجاري : ', mf:'ر.ت.ج : ', art:'رقم المادة : ', ref:'المرجع', u:'الوحدة', n:' مادة', par:'بواسطة : ', tx:'النسبة', base:'الأساس', mt:'المبلغ', net:'الصافي للدفع', arr:'أوقف هذا العرض عند مبلغ :', qty:'الكمية', des:'البيان', pu:'سعر الوحدة', tht:'المجموع خارج الرسم' }
     : { cap:'CAPITAL SOCIAL : ', act:'ACTIVITE : ', ai:'A.I n° : ', rib:'N° DE RIB : ', mail:'email / ', date:'Date : ', cl:'Client : ', ad:'Adresse : ', code:'Code Client : ', reg:'N° Registre : ', mf:'M.F / NIF : ', art:'N° d’Article : ', ref:'Référence', u:'unité', n:' article(s)', par:'Par : ', tx:'Taux', base:'Base H.T', mt:'Montant', net:'Net à payer', arr:'DEVIS arrêté à la somme de :', qty:'Quantité', des:'Désignation', pu:'Prix uni. HT', tht:'Total H.T' };
-  
   const I = (a, k) => k ? `<div>${a}<bdi>${esc(k)}</bdi></div>` : '';
-  
   return `<div class="np"><h2>Bon de livraison ${esc(bl.num)}</h2><button class="btn" onclick="print()">Imprimer / PDF</button><button class="btn s" onclick="nav('f')">Retour</button><button class="btn d" onclick="delBL()">Supprimer</button><div style="margin:6px 0"><span class="m">Langue :</span> <button class="btn ${A ? 's' : ''}" onclick="setL('fr')">Français</button><button class="btn ${A ? '' : 's'}" onclick="setL('ar')">العربية</button></div></div>
 <div class="sheet" dir="${A ? 'rtl' : 'ltr'}">
   <div class="sheet-logo"><img src="logob2b.jpg" alt="Logo"></div>
@@ -1075,7 +931,7 @@ P.bl = () => {
     </div>
   </div>
   <div style="margin:10px 0 0;font-size:.8em">1/1</div>
-    <div class="ov-x"><table class="dv">
+  <div class="ov-x"><table class="dv">
     <colgroup><col style="width:46%"><col style="width:10%"><col style="width:8%"><col style="width:15%"><col style="width:7%"><col style="width:14%"></colgroup>
     <thead><tr><th>${X.des}</th><th>${X.qty}</th><th>${X.u}</th><th>${X.pu}</th><th>${D.tva}</th><th>${X.tht}</th></tr></thead>
     <tbody>
@@ -1095,28 +951,20 @@ P.bl = () => {
       <div><span>${X.net}</span><bdi>${M(t.ttc)}</bdi></div>
     </div>
   </div>
-  <div class="sig-wrap">
-    <div class="sig-label">${D.sig}</div>
-    <div class="sign"></div>
-  </div>
+  <div class="sig-wrap"><div class="sig-label">${D.sig}</div><div class="sign"></div></div>
 </div>`;
 };
 
 const FV = () => S.factures.find(x => x.id == V.id);
-function setL(l) { 
+function setL(l) {
   if (V.p == 'fv') { const f = FV(); f.lang = l; touch(f); save(); R(); }
   if (V.p == 'bl') { const bl = S.livraisons.find(x => x.id == V.id); bl.lang = l; touch(bl); save(); R(); }
 }
 function togP() { const f = FV(); f.paid = !f.paid; f.pdate = f.paid ? today() : ''; touch(f); save(); R(); }
 function dupF() {
   const o = FV(), f = JSON.parse(JSON.stringify(o));
-  f.id = uid();
-  f.num = nextNum('FA', S.factures, today().slice(0, 4));
-  f.d = today(); f.b = null; f.scans = [];
-  S.set.u = Date.now();
-  S.factures.push(touch(f));
-  save();
-  nav('fv', f.id);
+  f.id = uid(); f.num = nextNum('FA', S.factures, today().slice(0, 4)); f.d = today(); f.b = null; f.scans = [];
+  S.set.u = Date.now(); S.factures.push(touch(f)); save(); nav('fv', f.id);
 }
 function delF() {
   if (!confirm('Supprimer cette facture et son BL associé ?')) return;
@@ -1127,9 +975,7 @@ function delF() {
   S.factures = S.factures.filter(f => f.id != id);
   S.livraisons.filter(bl => bl.f == id).forEach(bl => S.del.push(bl.id));
   S.livraisons = S.livraisons.filter(bl => bl.f != id);
-  S.del.push(id);
-  save();
-  nav('f');
+  S.del.push(id); save(); nav('f');
 }
 const rd = file => new Promise(r => {
   const fr = new FileReader();
@@ -1147,33 +993,19 @@ const rd = file => new Promise(r => {
   };
   fr.readAsDataURL(file);
 });
-async function addS(i) {
-  const f = FV();
-  for (const x of i.files) f.scans.push(await rd(x));
-  touch(f); save(); R();
-}
+async function addS(i) { const f = FV(); for (const x of i.files) f.scans.push(await rd(x)); touch(f); save(); R(); }
 function clrS() { if (!confirm('Retirer tous les documents ?')) return; const f = FV(); f.scans = []; touch(f); save(); R(); }
-function zoom(i) { 
-  const ovImg = document.querySelector('#ov img');
-  if (ovImg && FV().scans) ovImg.src = FV().scans[i]; 
-  const ov = document.getElementById('ov');
-  if (ov) ov.style.display = 'flex'; 
-}
+function zoom(i) { const ovImg = document.querySelector('#ov img'); if (ovImg && FV().scans) ovImg.src = FV().scans[i]; const ov = document.getElementById('ov'); if (ov) ov.style.display = 'flex'; }
 
-/* ================= RÉGLAGES ================= */
 const SF = [['name', "Nom de l'entreprise"], ['capital', 'Capital social'], ['act', 'Activité'], ['tel', 'Téléphone'], ['rc', 'N° RC'], ['ai', 'A.I n°'], ['nif', 'NIF'], ['nis', 'NIS'], ['art', 'ART'], ['rib', 'N° de RIB'], ['email', 'Email'], ['addr', 'Adresse']];
-
 let SE = false;
 P.s = () => {
   const filled = SF.some(([k]) => k !== 'name' && S.set[k]);
   const edit = SE || !filled;
   return `<h2>Réglages</h2>
-
 <div class="card"><h4 style="margin-top:0">Compte cloud (synchronisation)</h4>
-${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
-<p class="m" style="font-size:.85em">La synchronisation est automatique.</p>` : `<p class="m">Non connecté.</p>`}
+${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p><p class="m" style="font-size:.85em">La synchronisation est automatique.</p>` : `<p class="m">Non connecté.</p>`}
 </div>
-
 <div class="card"><h4 style="margin-top:0">Votre entreprise (en-tête des devis)</h4>` +
 (edit
   ? `<div class="g">` + SF.map(([k, l]) => `<div><label>${l}</label><input id="s_${k}" value="${esc(S.set[k] || '')}"></div>`).join('') +
@@ -1187,19 +1019,9 @@ ${SESSION ? `<p>Connecté : <b>${esc(SESSION.user.email || '')}</b></p>
 function saveSettings() {
   SF.forEach(([k]) => S.set[k] = $('#s_' + k).value.trim());
   S.set.tva = +$('#s_tva').value || 0;
-  touch(S.set);
-  save();
-  SE = false;
-  R();
+  touch(S.set); save(); SE = false; R();
 }
-
-function forceSync() {
-  if (SESSION && navigator.onLine) {
-    clearTimeout(SYNC_TIMER);
-    syncAll();
-  }
-}
-
+function forceSync() { if (SESSION && navigator.onLine) { clearTimeout(SYNC_TIMER); syncAll(); } }
 async function exp() {
   const j = JSON.stringify(S), n = 'gestion-b2b-' + today() + '.json';
   if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare) {
@@ -1210,8 +1032,7 @@ async function exp() {
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([j], { type: 'application/json' }));
-  a.download = n;
-  a.click();
+  a.download = n; a.click();
 }
 function merge(d) {
   S.del = [...new Set([...S.del, ...(d.del || [])])];
@@ -1229,18 +1050,11 @@ function merge(d) {
 function imp(inp) {
   const f = inp.files[0]; if (!f) return;
   f.text().then(t => {
-    try {
-      merge(JSON.parse(t));
-      save();
-      alert('Import terminé.');
-      nav('hist');
-    } catch (e) { alert('Fichier invalide.'); }
+    try { merge(JSON.parse(t)); save(); alert('Import terminé.'); nav('hist'); }
+    catch (e) { alert('Fichier invalide.'); }
   });
 }
 
-/* ================================================================
-   INITIALISATION
-   ================================================================ */
 (async function initApp() {
   try { await migrateOldIdb(); } catch (e) {}
   try {
@@ -1249,7 +1063,10 @@ function imp(inp) {
       S = {
         ...S, ...d,
         set: { ...S.set, ...(d.set || {}) },
-        syncMeta: { lastPull: { clients: 0, bons: 0, factures: 0, livraisons: 0, paiements: 0, ...((d.syncMeta || {}).lastPull || {}) } }
+        syncMeta: {
+          lastPull: { clients: 0, bons: 0, factures: 0, livraisons: 0, paiements: 0, ...((d.syncMeta || {}).lastPull || {}) },
+          v2: !!((d.syncMeta || {}).v2)
+        }
       };
     }
   } catch (e) { console.error(e); }
@@ -1260,14 +1077,13 @@ function imp(inp) {
 })();
 </script>
 <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 </script>
- <script>
+<script>
 /* ===== CACHET ET SIGNATURE ===== */
 const _fv = P.fv, _ps = P.s, _bl = P.bl;
-
 P.fv = () => {
   const avec = !(S.set.noSig || {})[V.id];
   const img = avec && S.set.sig ? `<img src="${esc(S.set.sig)}" alt="Cachet et signature" style="max-width:100%;max-height:100%">` : '';
@@ -1278,7 +1094,6 @@ P.fv = () => {
       <button class="btn ${avec ? 's' : ''}" onclick="setSig(false)">Sans</button></div>`)
     .replace('<div class="sign"></div>', () => `<div class="sign">${img}</div>`);
 };
-
 P.bl = () => {
   const avec = !(S.set.noSig || {})[V.id];
   const img = avec && S.set.sig ? `<img src="${esc(S.set.sig)}" alt="Cachet et signature" style="max-width:100%;max-height:100%">` : '';
@@ -1289,18 +1104,14 @@ P.bl = () => {
       <button class="btn ${avec ? 's' : ''}" onclick="setSig(false)">Sans</button></div>`)
     .replace('<div class="sign"></div>', () => `<div class="sign">${img}</div>`);
 };
-
 function setSig(avec) {
   const n = { ...(S.set.noSig || {}) };
   if (avec) delete n[V.id]; else n[V.id] = true;
-  S.set.noSig = n;
-  touch(S.set); save(); R();
+  S.set.noSig = n; touch(S.set); save(); R();
 }
-
 P.s = () => _ps() + `<div class="card"><h4 style="margin-top:0">Cachet et signature</h4>
   ${S.set.sig ? `<img src="${esc(S.set.sig)}" style="max-height:110px;max-width:100%;display:block;margin-bottom:8px"><button class="btn d" onclick="delSig()">Retirer</button>` : ''}
   <input type="file" accept="image/*" onchange="addSig(this)"></div>`;
-
 function addSig(inp) {
   const file = inp.files[0]; if (!file) return;
   const im = new Image();
@@ -1317,131 +1128,87 @@ function addSig(inp) {
 }
 function delSig() { S.set.sig = ''; touch(S.set); save(); R(); }
 </script>
-  <script>
-/* ===== TITRE DU DOCUMENT : DEVIS ou FACTURE (au choix, par document) ===== */
+<script>
+/* ===== TITRE DU DOCUMENT : DEVIS ou FACTURE ===== */
 const _fvBase = P.fv;
-
 P.fv = () => {
   let h = _fvBase();
   const f = S.factures.find(x => x.id == V.id);
   if (!f) return h;
   const fac = (S.set.titres || {})[f.id] === 'facture';
-
   const choix = `<div style="margin-top:6px"><span class="m">Titre du document :</span>
       <button class="btn ${fac ? 's' : ''}" onclick="setTitre('devis')">Devis</button>
       <button class="btn ${fac ? '' : 's'}" onclick="setTitre('facture')">Facture</button></div>`;
-
   h = h.replace(/(onclick="setSig\(false\)">Sans<\/button><\/div>)/, m => m + choix);
-
   if (fac) {
     h = h.replace('<h2>Devis ', '<h2>Facture ')
          .replace('<h3>DEVIS N° :', '<h3>FACTURE N° :')
          .replace('<h3>عرض سعر رقم :', '<h3>فاتورة رقم :')
          .replace('DEVIS arrêté à la somme de :', 'FACTURE arrêtée à la somme de :');
   }
-
-  // Supprime le "FA-" devant le numéro
   h = h.replace(/FA-/g, '');
-
   return h;
 };
-
 function setTitre(t) {
   const n = { ...(S.set.titres || {}) };
   if (t == 'facture') n[V.id] = 'facture'; else delete n[V.id];
-  S.set.titres = n;
-  touch(S.set); save(); R();
+  S.set.titres = n; touch(S.set); save(); R();
 }
 </script>
-  <script>
+<script>
 /* ===== FICHE CLIENT COMPLÈTE ===== */
 CF.push(['code','Code client'],['tel','Téléphone'],['rc','N° RC'],['nif','NIF'],['nis','NIS'],['art','ART'],['addr','Adresse']);
-
 (function () {
-  /* Ajoute le NIS du client dans le cadre du document, juste après le NIF */
   const addNis = (h, c, A) => (!c || !c.nis) ? h :
     h.replace(/(<div>(?:M\.F \/ NIF : |ر\.ت\.ج : )<bdi>[\s\S]*?<\/bdi><\/div>)/,
       m => m + `<div>${A ? 'رقم التعريف الإحصائي : ' : 'NIS : '}<bdi>${esc(c.nis)}</bdi></div>`);
-
   const _a = P.fv, _b = P.bl;
-  P.fv = () => {
-    const h = _a(), f = S.factures.find(x => x.id == V.id);
-    return f ? addNis(h, cl(f.c), f.lang == 'ar') : h;
-  };
-  P.bl = () => {
-    const h = _b(), d = S.livraisons.find(x => x.id == V.id);
-    return d ? addNis(h, cl(d.c), d.lang == 'ar') : h;
-  };
+  P.fv = () => { const h = _a(), f = S.factures.find(x => x.id == V.id); return f ? addNis(h, cl(f.c), f.lang == 'ar') : h; };
+  P.bl = () => { const h = _b(), d = S.livraisons.find(x => x.id == V.id); return d ? addNis(h, cl(d.c), d.lang == 'ar') : h; };
 })();
 </script>
-  <script>
+<script>
 /* ===== POURCENTAGE DE TVA DANS LE TABLEAU DES TOTAUX ===== */
 (function () {
   const addPct = (h, x) => h.replace(
     /(<div class="tot">\s*<div><span>[^<]*<\/span><bdi>[^<]*<\/bdi><\/div>\s*<div><span>)([^<]*)(<\/span>)/,
     (m, a, b, c) => a + b + ' <bdi>(' + (+x.tva || 0) + '%)</bdi>' + c
   );
-
   const _a = P.fv, _b = P.bl;
-  P.fv = () => {
-    const h = _a(), f = S.factures.find(x => x.id == V.id);
-    return f ? addPct(h, f) : h;
-  };
-  P.bl = () => {
-    const h = _b(), d = S.livraisons.find(x => x.id == V.id);
-    return d ? addPct(h, d) : h;
-  };
+  P.fv = () => { const h = _a(), f = S.factures.find(x => x.id == V.id); return f ? addPct(h, f) : h; };
+  P.bl = () => { const h = _b(), d = S.livraisons.find(x => x.id == V.id); return d ? addPct(h, d) : h; };
 })();
 </script>
-  <script>
-/* ===== EMAIL CLIENT ===== */
-CF.push(['email', 'Email du client']);
-</script>
-  <script>
-/* ===== A.I (ARTICLE D'IMPOSITION) CLIENT ===== */
-CF.push(['ai', 'A.I n° ']);
-</script>
-  <style>
-/* ===== RESPONSIVE MOBILE (écran seulement, l'impression ne change pas) ===== */
+<script>CF.push(['email', 'Email du client']);</script>
+<script>CF.push(['ai', 'A.I n° ']);</script>
+<style>
 @media screen and (max-width:640px){
-  input,select,textarea{font-size:16px}              /* évite le zoom automatique sur iPhone */
+  input,select,textarea{font-size:16px}
   main{padding:10px 10px 30px}
   h2{font-size:1.15rem}
-
-  /* En-tête : logo + état en haut, menu défilant en dessous */
   header{grid-template-columns:auto 1fr !important;gap:6px 8px;padding:6px 10px;overflow:visible}
   header .logo{grid-row:1;grid-column:1;height:38px}
   #sy{grid-row:1;grid-column:2;justify-self:end;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  nav{grid-row:2;grid-column:1/-1;justify-self:stretch;width:100%;justify-content:flex-start;
-      overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav{grid-row:2;grid-column:1/-1;justify-self:stretch;width:100%;justify-content:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   nav::-webkit-scrollbar{display:none}
   nav button{flex:0 0 auto}
   #logout-btn-nav{margin-left:4px;border-left:0;border-radius:9px;padding-left:13px}
-
-  /* Formulaires et boutons */
   .g{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(2,1fr)}
   .toolbar .sr{flex:1 1 100%}
   .btn{margin:4px 4px 4px 0}
   .card{padding:12px}
   .ln{grid-template-columns:1fr 54px 82px 30px;gap:6px}
-
-  /* Tableaux : chaque ligne devient une carte */
   .table-wrap{background:none;border:0;box-shadow:none;overflow:visible}
   .data-table,.data-table.h,.data-table.cx{min-width:0 !important;display:block}
   .data-table thead{display:none}
   .data-table tbody{display:block}
-  .data-table tbody tr{display:block;background:var(--c);border:1px solid var(--b);border-radius:12px;
-      padding:4px 12px;margin-bottom:10px;box-shadow:var(--sh)}
-  .data-table td{display:flex;align-items:center;justify-content:space-between;gap:12px;
-      padding:8px 0 !important;border-bottom:1px solid var(--b) !important;text-align:right !important}
+  .data-table tbody tr{display:block;background:var(--c);border:1px solid var(--b);border-radius:12px;padding:4px 12px;margin-bottom:10px;box-shadow:var(--sh)}
+  .data-table td{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 !important;border-bottom:1px solid var(--b) !important;text-align:right !important}
   .data-table tbody tr td:last-child{border-bottom:0 !important}
-  .data-table td::before{content:attr(data-label);flex:0 0 auto;font-size:.72em;font-weight:600;
-      color:var(--m);text-transform:uppercase;letter-spacing:.04em;text-align:left}
+  .data-table td::before{content:attr(data-label);flex:0 0 auto;font-size:.72em;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.04em;text-align:left}
   .data-table td:not([data-label])::before,.data-table td[data-label=""]::before{display:none}
   .data-table td[colspan]{justify-content:center}
-
-  /* Devis / facture / bon de livraison */
   .sheet{padding:12px}
   .sheet table.dv{min-width:520px}
   .sheet .dv tr.fill td{height:120px}
@@ -1450,9 +1217,7 @@ CF.push(['ai', 'A.I n° ']);
   .sig-wrap{width:100%}
 }
 </style>
-
 <script>
-/* Écrit le nom de chaque colonne dans les cellules (utilisé par les cartes mobiles) */
 (function () {
   const lab = () => document.querySelectorAll('.data-table').forEach(t => {
     const h = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim());
@@ -1465,23 +1230,5 @@ CF.push(['ai', 'A.I n° ']);
   new MutationObserver(lab).observe(document.getElementById('app'), { childList: true, subtree: true });
   lab();
 })();
-</script>
-<script>
-/* Un réglage vide (cloud ou téléphone) n'écrase jamais un réglage rempli */
-const _pullAll0 = pullAll;
-pullAll = async function () {
-  const avant = JSON.parse(JSON.stringify(S.set));
-  await _pullAll0();
-  const vide = v => v === undefined || v === null || v === '' ||
-                    (typeof v === 'object' && !Object.keys(v).length);
-  let change = false;
-  Object.keys(avant).forEach(k => {
-    if (['u', 'syncedAt', 'nb', 'nf'].includes(k)) return;
-    if (!vide(avant[k]) && vide(S.set[k])) { S.set[k] = avant[k]; change = true; }
-  });
-  S.set.nb = Math.max(S.set.nb || 1, avant.nb || 1);
-  S.set.nf = Math.max(S.set.nf || 1, avant.nf || 1);
-  if (change) { touch(S.set); await saveL(); }
-};
 </script>
 </body></html>
