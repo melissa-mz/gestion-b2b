@@ -5,7 +5,7 @@
 <title>Gestion B2B</title>
 <link rel="manifest" href="manifest.json">
 <script>
-const LOGO_SMALL='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAgICAgJCAkKCgkNDgwODRMREBARExwUFhQWFBwrGx8bGx8bKyYuJSMlLiZENS8vNUROQj5CTl9VVV93cXecnNEBCAgICAkICQoKCQ0ODA4NExEQEBETHBQWFBYUHCsbHxsbHxsrJi4lIyUuJkQ1Ly81RE5CPkJOX1VVX3dxd5yc0f/CABEIAD0AeAMBIgACEQEDEQH/xAAxAAEBAAIDAQEAAAAAAAAAAAAAAwIEAQYHCAUBAQEBAQAAAAAAAAAAAAAAAAABAgP/2gAMAwEAAhADEAAAAPd7RuYshiyE+v8AknU+2Pqjnwv3blrFklxZCAF4XAAPnTv/AKF02vPPf9HdjkAEALwuAJ86x+NpdtkaO5rbZtAAgBeGRVIJVRxKwxxoMs5KqkMQf//EADEQAAIBAwMCBAQEBwAAAAAAAAECAwAEEgURUSAxBhMhQRAUIjIHFWFxFlKCkaGiwf/aAAgBAQABPwCsE4rFeKxXisV4rBeKfyo1LOQAOTX8VeGPmPl/ze083fbDzV33pPKdQyEMD7g1gvFYrxWK8VivFYLx8OOr8TvEdzNqJ0eGQrBEimYA/ez9lNeGPC1xrM8HnxTx6c5kQzR4feg+0A71+HWvT2Guz6DLM8lrnOkGXdDC+3Ue5rjq8f6QbLxdDdzoDZ3c0Bdz9n0EBwf6KsdX8H2zxW8GrabFCL30jhkQLsY+4rwboNzP4wlviUMMM91IdjuVMjnAH91bqPc1x1X1hZ39v5NzEHB/xtT+ANLeQn5q6CHuiPh/soDVp2mWOl2q21lAkUS+yilKsqsrAhhuCDuCOk9zXHTNIYoZZRG0hRC2C+rNsN9hT66kVwX3lkjwYALDKF9XG2+6/cFpb69nmnwmuHjEd2YkEckbI65lHYkfUpG2IqbV1hkhha2kbK4Nu7+ysQu398q07P8ALbAOCHFumQI2O+3Se5rjokkSJGkc7Ko3JqS7ijRXaVwDIU2w3IYe1OySyfLyShmCeZiUB9Adt6S5SVUnWaQo+MYGHoXY7b/8pbLTLaTcQxxtbLmpEQ+nzCe36k01wqNCrO4aQkKpQbkr36T3NcdEhBDI0DOp9DwaaKB1wks2IDFvX+Y++9EIJDL8q4kAOze/bbYUsFvGhjWzbAkNsNwNxRWJswbRjmgRv1Vewp4oXERa2Zingu/dTSsxI3idf36D3Pwzbms35rN+aybmsm5rJuaybmsm5rJuaybms35rN+azbn4f/8QAIREAAQMDBAMAAAAAAAAAAAAAAgABESAhUQMSMUEQYoH/2gAIAQIBAT8A8jpSG8ihukQuLxW5k7C0cNHKkijc/UVz6uvj1Xyr5V80f//EAB4RAQABAgcAAAAAAAAAAAAAAAERACACECEiMDGB/9oACAEDAQE/AM3HugJoZvA1qA6v95f/2Q==';
+const LOGO_SMALL='logob2b.jpg';
 const LOGO_ORIG='';
 (function(){
   [['icon'],['apple-touch-icon']].forEach(([r])=>{const l=document.createElement('link');l.rel=r;if(r=='icon')l.type='image/jpeg';l.href=LOGO_SMALL;document.head.appendChild(l)});
@@ -180,7 +180,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
     <button id="logout-btn-nav" style="display:none;" onclick="logoutUser()">Déconnexion</button>
   </nav>
   <span id="sy" class="m" style="display:inline-flex;gap:8px;justify-content:flex-end;align-items:center">
-    <span id="ver" style="opacity:.55;font-size:.9em">v19</span>
+    <span id="ver" style="opacity:.55;font-size:.9em">v20</span>
     <span id="fy"></span>
     <span id="cy" style="font-size:0.9em;opacity:0.8;"></span>
   </span>
@@ -191,7 +191,7 @@ addEventListener('unhandledrejection',e=>{const d=document.getElementById('err')
 <script>
 /* ================================================================
    CONFIGURATION
-   ⚠️ REMETS TA VRAIE CLÉ SUPABASE COMPLÈTE ICI
+   ⚠️ REMETS TA VRAIE CLÉ SUPABASE COMPLÈTE SUR LA LIGNE SUPABASE_ANON_KEY
    ================================================================ */
 const SUPABASE_URL = 'https://mvspcopppwdnjutkcynq.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_4QNs4VcRN6Uipy5aQrX8Sg_zfI6Esgy';
@@ -225,12 +225,32 @@ const fm = n => (+n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, ma
 const today = () => new Date().toISOString().slice(0, 10);
 const dt = d => d ? d.split('-').reverse().join('/') : '';
 const cl = id => S.clients.find(c => c.id == id) || { name: '(supprimé)' };
+
+/* Totaux : ne plante plus si la liste de produits est absente ou nulle */
 const T = x => {
-  const ht = x.l.reduce((a, l) => a + (+l.q || 0) * (+l.p || 0), 0);
+  x = x || {};
+  const L = Array.isArray(x.l) ? x.l : [];
+  const ht = L.reduce((a, l) => a + (+(l && l.q) || 0) * (+(l && l.p) || 0), 0);
   const v = ht * (+x.tva || 0) / 100;
   const t = +x.t || 0;
   return { ht, v, t, ttc: ht + v + t };
 };
+
+/* Répare les enregistrements incomplets (anciennes lignes Supabase, etc.) */
+function fixData() {
+  ['bons', 'factures', 'livraisons'].forEach(k => (S[k] || []).forEach(x => {
+    if (typeof x.l === 'string') { try { x.l = JSON.parse(x.l); } catch (e) { x.l = []; } }
+    if (!Array.isArray(x.l)) x.l = [];
+    x.l = x.l.filter(l => l && typeof l === 'object');
+    if (typeof x.d !== 'string') x.d = '';
+    if (x.tva == null || x.tva === '') x.tva = (S.set && S.set.tva != null) ? S.set.tva : 19;
+    if (x.t == null || x.t === '') x.t = 0;
+    if (typeof x.num !== 'string') x.num = '';
+  }));
+  (S.factures || []).forEach(f => { if (!Array.isArray(f.scans)) f.scans = []; });
+  (S.clients || []).forEach(c => { if (typeof c.name !== 'string') c.name = ''; });
+}
+
 const st = f => f.paid ? ['Payée','ok'] : ['Pas encore payée','ko'];
 const badge = f => { const s = st(f); return `<span class="tag ${s[1]}">${s[0]}</span>`; };
 const touch = x => { x.u = Date.now(); x.syncedAt = 0; return x; };
@@ -493,7 +513,7 @@ async function pushAll() {
   await saveL();
 }
 
-/* ================= PULL : récupère TOUT sur Android même si local vide ================= */
+/* ================= PULL ================= */
 async function pullAll() {
   const userId = SESSION.user.id;
   const meta = S.syncMeta = S.syncMeta || { lastPull: {} };
@@ -570,6 +590,7 @@ async function pullAll() {
     COLLS.forEach(coll => { S[coll] = S[coll].filter(x => !S.del.includes(x.id)); });
   }
 
+  fixData();
   await saveL();
 }
 
@@ -577,6 +598,7 @@ const TAB = { hist:'hist', c:'c', cf:'c', b:'b', bf:'b', f:'f', fv:'f', bl:'f', 
 function nav(p, id) { V = { p, id }; R(); scrollTo(0, 0); }
 
 function R() {
+  fixData();
   const active = document.activeElement;
   const activeId = active ? active.id : null;
   const selStart = active && active.selectionStart ? active.selectionStart : null;
@@ -602,7 +624,7 @@ const hrows = () => {
   const o = [];
   S.bons.forEach(b => o.push({ d: b.d, c: b.c, b, f: S.factures.find(x => x.id == b.f) || null }));
   S.factures.forEach(f => { if (!S.bons.some(b => b.f == f.id)) o.push({ d: f.d, c: f.c, b: null, f }); });
-  return o.sort((x, y) => y.d.localeCompare(x.d));
+  return o.sort((x, y) => (y.d || '').localeCompare(x.d || ''));
 };
 function hu() {
   const hs = document.getElementById('hs');
@@ -673,10 +695,10 @@ function cu() {
   const cb = document.querySelector('#cb');
   if (!cb) return;
   const q = CQ.toLowerCase().trim();
-  const list = S.clients.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(c => !q || (c.name || '').toLowerCase().includes(q));
+  const list = S.clients.slice().sort((a, b) => (a.name || '').localeCompare(b.name || '')).filter(c => !q || (c.name || '').toLowerCase().includes(q));
   cb.innerHTML = list.map(c => {
-    const lastBon = S.bons.filter(b => b.c == c.id).sort((a, b) => b.d.localeCompare(a.d))[0];
-    const lastFact = S.factures.filter(f => f.c == c.id).sort((a, b) => b.d.localeCompare(a.d))[0];
+    const lastBon = S.bons.filter(b => b.c == c.id).sort((a, b) => (b.d || '').localeCompare(a.d || ''))[0];
+    const lastFact = S.factures.filter(f => f.c == c.id).sort((a, b) => (b.d || '').localeCompare(a.d || ''))[0];
     return `<tr>
       <td><b>${esc(c.name)}</b></td>
       <td class="center">${lastBon ? `<button class="btn view-btn" onclick="nav('bf','${lastBon.id}')">Voir le bon</button>` : '<span class="m">Aucun</span>'}</td>
@@ -725,11 +747,12 @@ function delC() {
 }
 
 P.b = () => `<h2>Bons de commande</h2><button class="btn" onclick="nav('bf')">Nouveau bon</button><div class="card">` +
-  (S.bons.slice().sort((a, b) => b.d.localeCompare(a.d)).map(b => `<div class="row" onclick="nav('bf','${b.id}')"><span><b>${esc(b.num)}</b> ${esc(cl(b.c).name)}</span><span>${fm(T(b).ttc)}</span><span class="tag m">${b.f ? 'Facturé' : 'À facturer'}</span></div>`).join('') || '<span class="m">Aucun bon.</span>') + '</div>';
+  (S.bons.slice().sort((a, b) => (b.d || '').localeCompare(a.d || '')).map(b => `<div class="row" onclick="nav('bf','${b.id}')"><span><b>${esc(b.num)}</b> ${esc(cl(b.c).name)}</span><span>${fm(T(b).ttc)}</span><span class="tag m">${b.f ? 'Facturé' : 'À facturer'}</span></div>`).join('') || '<span class="m">Aucun bon.</span>') + '</div>';
 P.bf = () => {
   if (!V.d) {
     const b = S.bons.find(x => x.id == V.id);
     V.d = b ? JSON.parse(JSON.stringify(b)) : { id: uid(), num: '', c: V.pre || '', d: today(), l: [{ d: '', q: 1, p: 0 }], tva: S.set.tva, t: 0, f: null };
+    if (!Array.isArray(V.d.l) || !V.d.l.length) V.d.l = [{ d: '', q: 1, p: 0 }];
   }
   const d = V.d;
   return `<h2>${d.num ? 'Bon ' + esc(d.num) : 'Nouveau bon'}</h2><div class="card"><div class="g">
@@ -750,7 +773,7 @@ const rl = i => { V.d.l.splice(i, 1); if (!V.d.l.length) V.d.l.push({ d: '', q: 
 function saveB(gen) {
   const d = V.d;
   if (!d.c) return alert('Choisissez une entreprise.');
-  d.l = d.l.filter(l => l.d.trim() || +l.p);
+  d.l = d.l.filter(l => (l.d || '').trim() || +l.p);
   if (!d.l.length) return alert('Au moins un produit.');
   let b = S.bons.find(x => x.id == d.id);
   if (b) {
@@ -802,7 +825,7 @@ P.f = () => `<h2>Factures & Livraisons</h2>
       <th>Client</th><th class="center">Bon de commande</th><th class="center">Facture</th><th class="center">Bon de livraison</th><th class="right">Montant TTC</th><th class="center">Paiement</th>
     </tr></thead>
     <tbody>
-      ${S.factures.slice().sort((a, b) => b.d.localeCompare(a.d)).map(f => {
+      ${S.factures.slice().sort((a, b) => (b.d || '').localeCompare(a.d || '')).map(f => {
         const b = S.bons.find(x => x.f == f.id);
         const bl = S.livraisons.find(x => x.f == f.id);
         return `<tr>
@@ -822,7 +845,7 @@ function genBL(fid) {
   const f = S.factures.find(x => x.id == fid); if (!f) return;
   const existing = S.livraisons.find(x => x.f == fid);
   if (existing) { existing.d = f.d; existing.l = JSON.parse(JSON.stringify(f.l)); touch(existing); save(); return nav('bl', existing.id); }
-  const bl = { id: uid(), num: nextNum('BL', S.livraisons, f.d.slice(0,4)), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)), tva: f.tva, t: f.t };
+  const bl = { id: uid(), num: nextNum('BL', S.livraisons, (f.d || today()).slice(0,4)), f: f.id, c: f.c, d: f.d, l: JSON.parse(JSON.stringify(f.l)), tva: f.tva, t: f.t };
   S.set.u = Date.now(); S.livraisons.push(touch(bl)); save(); nav('bl', bl.id);
 }
 function delBL() {
@@ -1046,6 +1069,7 @@ function merge(d) {
     if ((d.set.u || 0) > (S.set.u || 0)) S.set = { ...S.set, ...d.set };
     S.set.nb = nb; S.set.nf = nf;
   }
+  fixData();
 }
 function imp(inp) {
   const f = inp.files[0]; if (!f) return;
@@ -1070,6 +1094,7 @@ function imp(inp) {
       };
     }
   } catch (e) { console.error(e); }
+  try { fixData(); } catch (e) { console.error(e); }
   try { R(); } catch (e) { console.error(e); }
   initSupabase();
   try { const h = await kv('r', 'h'); if (h) { FH = h; fileSync(0); } } catch (e) {}
